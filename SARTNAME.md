@@ -21,7 +21,7 @@ Aynı ağdaki başka cihazlar `http://<bilgisayar-ip>:3358` adresinden bağlanı
   4. Masadan 4 kapalı kartı (kitty) alır.
   5. Oyun başlar, 5'li el ilk kartı açar.
   Tüm kart alma-verme işlemleri koz belirlenmeden önce biter.
-- El oynama: açılan renkte kartın varsa o renkten atmak zorundasın ve masadaki en yüksek kartı geçebiliyorsan geçmek (büyütmek) zorundasın; geçemiyorsan o renkten istediğini atarsın. Rengin yoksa koz atmak zorundasın (masada koz varsa ve ondan büyük kozun varsa büyütmek zorundasın; büyüğün yoksa herhangi bir koz). Hem rengin hem kozun yoksa her kart serbest. Rengin varken masada koz olsa bile renk atarsın (kozu geçemezsin, büyütme zorunluluğu yok). **Koz kırılmadan koz açılamaz:** bu elde masaya henüz koz atılmadıysa, koz yalnızca kozun ası, papazı ve kızı ile açılabilir (yan renk kartları serbest); elinde koz dışında kart kalmamışsa her koz serbesttir. Masaya bir koz atılınca koz kırılmış olur (üst çubukta "kırılmadı" uyarısı biter) ve istediğin kartla açabilirsin. En yüksek koz, kozsuzsa açılan renkteki en yüksek kart eli alır; eli alan sonraki eli açar.
+- El oynama: açılan renkte kartın varsa o renkten atmak zorundasın ve masadaki en yüksek kartı geçebiliyorsan geçmek (büyütmek) zorundasın; geçemiyorsan o renkten istediğini atarsın. Rengin yoksa koz atmak zorundasın (masada koz varsa ve ondan büyük kozun varsa büyütmek zorundasın; büyüğün yoksa herhangi bir koz). Hem rengin hem kozun yoksa her kart serbest. Rengin varken masada koz olsa bile renk atarsın (kozu geçemezsin, büyütme zorunluluğu yok). **Koz kırılmadan koz açılamaz:** bu elde masaya henüz koz atılmadıysa, koz ile el açılamaz (kozun ası, papazı, kızı da olsa fark etmez; yalnızca yan renk kartlarıyla açılır); elinde koz dışında kart kalmamışsa her koz serbesttir. Masaya bir koz atılınca koz kırılmış olur (üst çubukta "kırılmadı" uyarısı biter) ve istediğin kartla açabilirsin. En yüksek koz, kozsuzsa açılan renkteki en yüksek kart eli alır; eli alan sonraki eli açar.
 - Puan: el puanı = alınan el − hedef (toplamı her zaman 0). 9 el oynanır, her oyuncu her hedefi 3'er kez oynar. En yüksek toplam kazanır. Eşitlikte son elin puanı yüksek olan, yine eşitse ortak galibiyet.
 
 ### Kart değişimi
@@ -47,12 +47,22 @@ Aynı ağdaki başka cihazlar `http://<bilgisayar-ip>:3358` adresinden bağlanı
 
 ## Botlar
 
-- Özellikler 1-100 arası, ortalama 50 olan normal dağılımla üretilir; lobide sadece gösterilir (ayar yok).
-  - `risk`: koz seçiminde kısa-güçlü renk sevme, kart gömerken yan rengi boşaltma, kazancı dalgalı hamleleri tercih etme
-  - `memory`: oynanan kartların kaçını hatırladığı (kart sayma)
-  - `foresight`: olası kart dağılımlarını simüle etme sayısı (ileriye dönük hesap)
-  - `blocking`: puan tablosunda öndeki rakibin el almasını engelleme eğilimi
-  - `tempo`: düşünme süresi, 1 sn (hızlı) ile 3 sn (yavaş) arası
+- Her bot 16 arketipten (düzgün dağılım) birinden üretilir; kaynak: "Bot Karakter Özellikleri ve Arketip Sistemi" dokümanı (`packages/ai/archetypes.js`).
+  Arketip adı, seviye (yalnızca 4 beceri özelliğinin ortalaması: Çok Zayıf <21, Zayıf <41, Orta <61, Güçlü <81, Çok Güçlü) ve 7 özellik çubuğu yalnızca lobide görünür; oyun başlayınca gizlenir. Ayar yok.
+- Üretim: her özellik arketipin [min, max] aralığında (ortaya toplanan) çekilir; toplam arketipin hedef bandının altında/üstündeyse aralık içinde kalan marja göre yukarı/aşağı çekilir (`fitTotal`). Aralıkların ulaşamadığı band uçları aralık toplamına kırpılır. Seviye dağılımı havuzda %6,25 / %12,5 / %25 / %31,25 / %25.
+- 7 özellik (1-100) ve bot kararındaki karşılıkları (bozgunculuk özelliği kaldırıldı, aşağıya bakın):
+  - `memory` (hafıza ve kart sayma): oynanan kartların ve renk bitirmelerin kaçının hatırlandığı
+  - `trump` (koz ve ıskarta mühendisliği): koz seçimi simülasyon derinliği, 4 kart gömmede yan rengi boşaltma planı, kart değişiminde iletilecek kartların seçimi (düşükse gürültülü)
+  - `foresight` (ileri hesap): el oynarken örneklenen olası kart dağılımı sayısı (<10 ise sadece basit politika)
+  - `score` (hedef ve skor farkındalığı): düşükse kendi hedefini (3/5/8) bazen karıştırır; yüksekse puan tablosunda öndeki rakibin el almasını engeller
+  - `aggression` (saldırganlık): koz çekme ve yüksek kartla eli alma (inisiyatif) için küçük fayda/ceza
+  - `risk` (risk yönetimi, yüksek = temkinli): hedefin altında kalmanın ek cezası; belirsiz (yüksek sapmalı) hamlelerden kaçınma; koz seçiminde uzun renk tercihi
+  - `consistency` (karar tutarlılığı): alt-optimal (2. %70 / 3. %30 en iyi) hamle seçme olasılığı P = ((100-C)/100)² × 0,45; hamleler her zaman yasal adaylar arasından seçilir
+- **Etki sınırı:** her özelliğin 0 ile 100 değeri arasındaki fark, oyun sonu toplam puanda en fazla 4 puan yaratır (`EFFECT_CAP_PTS`; önce 2 denendi, çok etkisiz bulundu). Bot karar verirken etkin değeri `50 + ölçek × (değer − 50)` kullanır (`TRAIT_SCALE`, `effectiveTraits`); lobide görünen değer değişmez. Ölçekler `test/impact.js` ile ayarlandı (eşleştirilmiş oyunlar: aynı dağıtım, odak bot 0 ve 100, diğer her şey 50): hafıza 0,8; tutarlılık 0,6; diğerleri 1. Hafıza ve koz/ıskarta mekanizmaları da güçlendirildi. Ölçülen puan etkileri (100 − 0, standart hata ~0,5): tutarlılık +3,3, hafıza +3,0, koz/ıskarta +2,1, ileri hesap +2,0, risk +2,8, skor farkındalığı +0,5, saldırganlık −1,9.
+- **Güç ve üslup ayrımı (onaylandı):** oyun gücünü 4 beceri özelliği belirler (hafıza, ileri hesap, koz/ıskarta, tutarlılık); saldırganlık, risk ve skor farkındalığı üslup (davranış) özelliğidir, çizgisel puan yüzünden toplam puana neredeyse yansımaz ama masada gözle görülür davranışı değiştirir (200 eşleştirilmiş oyun, özellik 0 ve 100): saldırganlık: koz açma oranı %10 → %66; risk: garanti eli hemen tahsil etme %34 → %49, hedefin altında kalma miktarı 1,00 → 0,89; skor farkındalığı: öndeki rakibin el farkı 0,39 → 0,18. Lobideki seviye etiketi ("Güçlü · beceri 68") yalnızca beceri ortalamasından hesaplanır. Üslup özelliklerine kart değişimi değeri de eklendi (3., 6. ve son elden sonra değişim yok).
+- **Bozgunculuk özelliği kaldırıldı (onaylandı):** hedef aşımına ağırlık (4'e kadar) ve hedefi belli olunca elleri geride kalan rakibe bırakan "kral yapıcı" davranışı denendi; rakipler arası el dağılımı değişmedi (%49 → %50), puan −1,6, kazanma −7 yüzde puan. Kural gereği (renge uymak, büyütmek, koz atmak zorunlu) bot elleri rakipler arasında yönlendirebilecek serbest hamleye sahip değil. Arketiplerin hedef toplam bandı, çıkarılan özelliğin aralık ortası kadar kaydırıldı. "Gölge Sabotajcı" arketipinin açıklaması bozgunculuktan arındırıldı ("Kendi hedefine sessizce ulaşmaya odaklanır, gösterişe girmez.").
+- Karar çekirdeği değişmedi (Rıfkı'daki gibi): sezgisel politika + Monte Carlo (belirleme/determinization) örneklemesi; özellikler bu çekirdeğin parametrelerini ve fayda terimlerini ayarlar.
+- Düşünme süresi özellik değildir: her hamlede 1-3 sn rastgele.
 - İsimler: 100 kadın/erkek ismi, rastgele, lakapsız.
 - Botlar yalnızca insan oyuncunun görebildiği bilgiyi (`Game.view`) kullanır.
 
@@ -60,10 +70,10 @@ Aynı ağdaki başka cihazlar `http://<bilgisayar-ip>:3358` adresinden bağlanı
 
 ```
 packages/engine   kurallar ve durum makinesi (saf JS, test edilebilir)
-packages/ai       bot kişilikleri, isimler, bot kararları, el simülatörü
+packages/ai       arketipler (archetypes.js), bot kişilikleri, isimler, bot kararları, el simülatörü
 packages/server   HTTP + WebSocket, odalar, bot/insan yönetimi
 packages/client   index.html, style.css, app.js
-test/             simulate.js (bot oyunları, kural bütünlüğü), e2e.js (sunucu)
+test/             personality.js (arketip örnekleme), rules.js, exchange.js, simulate.js (bot oyunları, kural bütünlüğü), e2e.js (sunucu), tournament.js (arketip gücü) ve impact.js (özellik etkisi ölçümü), ikisi yavaş, npm test dışı
 ```
 
 ## Protokol (WebSocket, JSON)

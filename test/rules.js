@@ -33,11 +33,12 @@ eq(L(['H5', 'C12'], ['D8'], 'D'), ['H5', 'C12'], 'koz yoksa serbest');
 // el (trick) kazananı: koz kesen kazanır
 assert.strictEqual(R.trickWinner([{ seat: 0, card: 'S8' }, { seat: 1, card: 'D3' }, { seat: 2, card: 'S14' }], 'D'), 1);
 
-// koz kırılmadan koz ile el açılmaz; yalnızca kozun ası, papazı, kızı ile açılır
+// koz kırılmadan koz ile el açılmaz (kozun ası, papazı, kızı da açamaz); yalnızca koz kaldıysa serbest
 const LEAD = (hand, trump, broken) => R.legalCards(hand, [], trump, broken).slice().sort();
 eq0 = (a, b, msg) => assert.deepStrictEqual(a, b.slice().sort(), msg);
-eq0(LEAD(['S5', 'D3', 'D12', 'D14', 'D9', 'D13', 'D11'], 'D', false), ['S5', 'D12', 'D13', 'D14'], 'kırılmadan: yan renk + koz A/K/Q');
+eq0(LEAD(['S5', 'D3', 'D12', 'D14', 'D9', 'D13', 'D11'], 'D', false), ['S5'], 'kırılmadan: yalnızca yan renk; koz A/K/Q da açamaz');
 eq0(LEAD(['S5', 'D3', 'D9'], 'D', false), ['S5'], 'kırılmadan: küçük koz açılamaz');
+eq0(LEAD(['D12', 'D13', 'D14'], 'D', false), ['D12', 'D13', 'D14'], 'yalnızca A/K/Q koz kaldıysa serbest');
 eq0(LEAD(['D3', 'D9'], 'D', false), ['D3', 'D9'], 'yalnızca koz kalmışsa her koz serbest');
 eq0(LEAD(['S5', 'D3', 'D9'], 'D', true), ['S5', 'D3', 'D9'], 'koz kırıldıktan sonra serbest');
 // kırılma durumu rengi uyma kurallarını etkilemez

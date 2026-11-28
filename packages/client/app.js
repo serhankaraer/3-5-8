@@ -6,9 +6,11 @@
   var SUIT_NAME = { S: 'Maça', H: 'Kupa', D: 'Karo', C: 'Sinek' };
   var SUIT_ORDER = ['S', 'H', 'C', 'D'];
   var TRAITS = [
-    ['risk', 'Risk alma'], ['memory', 'Oyunu takip'], ['foresight', 'İleri hesap'],
-    ['blocking', 'Engelleme'], ['tempo', 'Tempo'],
+    ['memory', 'Hafıza ve kart sayma'], ['trump', 'Koz ve ıskarta'], ['foresight', 'İleri hesap'],
+    ['score', 'Hedef ve skor bilinci'], ['aggression', 'Saldırganlık'], ['risk', 'Risk yönetimi'],
+    ['consistency', 'Karar tutarlılığı'],
   ];
+  var LEVEL_CLASS = { 'Çok Zayıf': 'lv0', 'Zayıf': 'lv1', 'Orta': 'lv2', 'Güçlü': 'lv3', 'Çok Güçlü': 'lv4' };
   var STORE_KEY = '358-oturum';
 
   function suitOf(c) { return c[0]; }
@@ -391,9 +393,15 @@
           i === r.host ? h('span', { class: 'chip gold' }, '★ Oda sahibi') : null,
           !s.connected ? h('span', { class: 'chip warn' }, 'bağlantı yok') : null);
       }
-      var traits = s.traits ? h('div', { class: 'traits' }, TRAITS.map(function (t) {
-        return h('div', { class: 'trait' }, h('span', { class: 'trait-name' }, t[1]), h('span', { class: 'bar' }, h('i', { style: 'width:' + s.traits[t[0]] + '%' })), h('span', { class: 'trait-val' }, s.traits[t[0]]));
-      })) : null;
+      var pr = s.profile;
+      var traits = pr ? h('div', null,
+        h('div', { class: 'arch' },
+          h('span', { class: 'arch-name' }, pr.name),
+          h('span', { class: 'chip lv ' + (LEVEL_CLASS[pr.level] || '') }, pr.level + ' · beceri ' + pr.avg),
+          h('div', { class: 'arch-desc muted small' }, pr.desc)),
+        h('div', { class: 'traits' }, TRAITS.map(function (t) {
+          return h('div', { class: 'trait' }, h('span', { class: 'trait-name' }, t[1]), h('span', { class: 'bar' }, h('i', { style: 'width:' + pr.traits[t[0]] + '%' })), h('span', { class: 'trait-val' }, pr.traits[t[0]]));
+        }))) : null;
       return h('li', { class: 'seat bot' },
         h('div', { class: 'seat-head' }, seatNo(i), h('span', { class: 'seat-name' }, s.name), h('span', { class: 'chip' }, '🤖 Bilgisayar'),
           isHost ? h('button', { class: 'small danger', onclick: function () { send({ t: 'removeBot', seat: i }); } }, 'Botu çıkar') : null),
@@ -404,7 +412,7 @@
         h('div', null, h('div', { class: 'muted small' }, 'Oda kodu'), h('div', { class: 'code' }, r.code)),
         h('button', { onclick: function () { copy(r.code); } }, 'Kopyala')),
       h('ul', { class: 'seats' }, rows),
-      h('p', { class: 'muted small' }, 'Rastgele belirlenen oyun özellikleri (1–100)'),
+      h('p', { class: 'muted small' }, 'Botlar rastgele bir arketipten üretilir; özellikler 1–100 arasıdır ve oyun başlayınca gizlenir'),
       h('div', { class: 'lactions' },
         isHost ? h('button', { disabled: full, onclick: function () { send({ t: 'addBot' }); } }, 'Bot ekle') : null,
         isHost ? h('button', { class: 'primary', disabled: !full, onclick: function () { send({ t: 'start' }); } }, 'Oyunu başlat') : null,
@@ -473,7 +481,7 @@
         return nm(c.asker) + ' kart değişimi yapıyor…';
       }
       case 'play':
-        if (g.actor === me) return !g.trick.length && g.trump && !g.trumpBroken ? 'Sıra sende · koz kırılmadı: koz yalnızca A, K, Q ile açılır' : 'Sıra sende';
+        if (g.actor === me) return !g.trick.length && g.trump && !g.trumpBroken ? 'Sıra sende · koz kırılmadı: koz ile açamazsın' : 'Sıra sende';
         return nm(g.actor) + ' oynuyor…';
       case 'trickEnd':
         return nm(trickWinner(g.trick, g.trump)) + ' eli alıyor';

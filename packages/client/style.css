@@ -264,3 +264,13 @@ table.sheet { table-layout: fixed; font-variant-numeric: tabular-nums; }
 .xlegend { color: var(--muted); margin-top: 2px; }
 .xlegend .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 6px #3ddc84; vertical-align: middle; }
 #fx .fxbanner.mine { background: var(--gold); color: #2b1d00; border-color: transparent; }
+
+/* bot arketibi (lobi) */
+.arch { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 6px 0 4px; }
+.arch-name { font-weight: 700; color: var(--gold, #e8c46a); }
+.arch-desc { flex-basis: 100%; }
+.chip.lv0 { background: #7a3b3b; color: #fff; }
+.chip.lv1 { background: #8a5a2b; color: #fff; }
+.chip.lv2 { background: #6b6b3a; color: #fff; }
+.chip.lv3 { background: #2f6b4a; color: #fff; }
+.chip.lv4 { background: #2b5a8a; color: #fff; }

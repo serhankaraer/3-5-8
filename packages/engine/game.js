@@ -186,7 +186,7 @@ class Game {
     if (this.phase !== 'play') return { ok: false, error: 'Şu an kart oynanamaz' };
     const hand = this.hands[seat];
     if (!hand.includes(a.card)) return { ok: false, error: 'Kart elinde değil' };
-    if (!R.legalCards(hand, this.trick, this.trump, this.trumpBroken).includes(a.card)) return { ok: false, error: this.trick.length ? 'Bu kartı atamazsın: renge uy, rengin yoksa koz at, büyük kartın varsa büyüt' : 'Koz kırılmadan koz ile el açılamaz (yalnızca as, papaz ve kız ile açılabilir)' };
+    if (!R.legalCards(hand, this.trick, this.trump, this.trumpBroken).includes(a.card)) return { ok: false, error: this.trick.length ? 'Bu kartı atamazsın: renge uy, rengin yoksa koz at, büyük kartın varsa büyüt' : 'Koz kırılmadan koz ile el açılamaz' };
     this.hands[seat] = hand.filter((c) => c !== a.card);
     this.trick.push({ seat, card: a.card });
     if (C.suitOf(a.card) === this.trump) this.trumpBroken = true;

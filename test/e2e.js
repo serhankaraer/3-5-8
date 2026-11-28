@@ -65,13 +65,13 @@ const send = (c, o) => c.ws.send(JSON.stringify(o));
   await waitFor(() => a.errors.length === 1, 2000, 'dolu olmayan odada başlatma hatası');
   send(a, { t: 'addBot' }); send(a, { t: 'addBot' });
   await waitFor(() => a.last.room.seats.every((s) => s.kind !== 'empty'), 3000, 'botlar');
-  assert(a.last.room.seats.filter((s) => s.kind === 'bot').every((s) => s.traits && s.traits.risk >= 1 && s.traits.tempo <= 100), 'lobide bot özellikleri görünmeli');
+  assert(a.last.room.seats.filter((s) => s.kind === 'bot').every((s) => s.profile && s.profile.name && s.profile.level && Object.keys(s.profile.traits).length === 7 && Object.values(s.profile.traits).every((v) => v >= 1 && v <= 100)), 'lobide bot arketipi ve 7 özellik görünmeli');
   a.auto = true;
   send(a, { t: 'start' });
   await waitFor(() => a.last.game && a.last.game.phase === 'gameEnd', 60000, 'senaryo 1 oyun sonu');
   assert.strictEqual(a.last.game.handNo, 9);
   assert.strictEqual(a.last.game.totals.reduce((x, y) => x + y, 0), 0);
-  assert(a.last.room.seats.every((s) => !s.traits), 'oyunda bot özellikleri gizli olmalı');
+  assert(a.last.room.seats.every((s) => !s.profile), 'oyunda bot özellikleri gizli olmalı');
   console.log('Senaryo 1 OK: 1 insan + 2 bot oyunu bitti, toplamlar', a.last.game.totals, 'kazanan', a.last.game.winners);
   assert.deepStrictEqual(a.errors.slice(1), [], 'insan oyuncu geçersiz hamle yapmamalı: ' + a.errors.slice(1));
 

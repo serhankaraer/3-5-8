@@ -10,7 +10,7 @@ function oracle(hand, trick, trump, broken) {
   const rank = (c) => Number(c.slice(1));
   if (!trick.length) {
     if (broken || hand.every((c) => suit(c) === trump)) return hand.slice();
-    return hand.filter((c) => suit(c) !== trump || rank(c) >= 12); // koz kırılmadan koz yalnızca as, papaz, kız ile açılır
+    return hand.filter((c) => suit(c) !== trump); // koz kırılmadan koz ile el açılamaz (A/K/Q dahil)
   }
   const led = suit(trick[0].card);
   let win = trick[0].card;
@@ -43,11 +43,9 @@ function mulberry32(a) {
 }
 
 const { thinkDelayMs } = require('../packages/ai');
-for (let t = 1; t <= 100; t++) {
-  for (let k = 0; k < 20; k++) {
-    const d = thinkDelayMs(t);
-    assert(d >= 1000 && d <= 3000, `düşünme süresi 1-3 sn olmalı: tempo ${t} -> ${d}`);
-  }
+for (let k = 0; k < 2000; k++) {
+  const d = thinkDelayMs(Math.random);
+  assert(d >= 1000 && d <= 3000, `düşünme süresi 1-3 sn olmalı: ${d}`);
 }
 assert.strictEqual(NAMES.length, 100, 'isim listesi 100 olmalı');
 assert.strictEqual(new Set(NAMES).size, 100, 'isimler benzersiz olmalı');
@@ -182,7 +180,9 @@ console.log(`Oynama kuralı denetimi: ${playStats.checked} hamle hakemle eşleş
 console.log(`OK: ${N} oyun, ${hands} el, ${ex} kart değişimi (ort. kazanç ${(gain / Math.max(1, ex)).toFixed(2)} sıra), ortak galibiyet: ${ties}, ${(ms / N).toFixed(0)} ms/oyun`);
 
 // Güç kontrolü: ileri hesabı yüksek bot, zayıfa karşı daha çok kazanmalı
-function fixed(foresight) { return { risk: 50, memory: foresight, foresight, blocking: 50, tempo: 50 }; }
+function fixed(v) {
+  return { memory: v, trump: v, foresight: v, score: v, aggression: 50, risk: 50, consistency: v };
+}
 let strongPts = 0;
 let weakPts = 0;
 const M = Number(process.argv[3] || 24);
@@ -193,4 +193,4 @@ for (let i = 1; i <= M; i++) {
   weakPts += (g.totals[1] + g.totals[2]) / 2;
 }
 console.log(`Güç testi (${M} oyun): güçlü bot ort. toplam ${(strongPts / M).toFixed(2)}, zayıf botlar ort. ${(weakPts / M).toFixed(2)} (${((Date.now() - t0) / M).toFixed(0)} ms/oyun)`);
-assert(TRAITS.length === 5);
+assert(TRAITS.length === 7);

@@ -18,7 +18,7 @@ function ek(name, kind) { return name + '\'' + trSuffix(name, kind); }
 const crypto = require('crypto');
 const { Game } = require('../engine');
 const { cardLabel, SUIT_NAMES, SUIT_SYMBOLS } = require('../engine/cards');
-const { Bot, genTraits, pickName, randomAction } = require('../ai');
+const { Bot, genProfile, pickName, randomAction } = require('../ai');
 
 function readConfig() {
   return {
@@ -31,7 +31,7 @@ function readConfig() {
 }
 
 function blankSeat() {
-  return { kind: 'empty', name: '', token: null, conn: null, connected: false, traits: null, bot: null, takeover: null, pendingReclaim: false, offlineTimer: null };
+  return { kind: 'empty', name: '', token: null, conn: null, connected: false, profile: null, bot: null, takeover: null, pendingReclaim: false, offlineTimer: null };
 }
 
 function cleanName(raw) {
@@ -157,7 +157,7 @@ class Room {
     const s = this.seats[i];
     s.offlineTimer = null;
     if (!this.game || s.connected || s.takeover) return;
-    s.takeover = new Bot({ seat: i, traits: genTraits(), rng: Math.random });
+    s.takeover = new Bot({ seat: i, traits: genProfile().traits, rng: Math.random });
     this._say(`${s.name} yerine bot oynuyor.`);
     this._afterMembership();
   }
@@ -198,8 +198,8 @@ class Room {
         const bs = this.seats[free];
         bs.kind = 'bot';
         bs.name = pickName(Math.random, this._takenNames());
-        bs.traits = genTraits();
-        bs.bot = new Bot({ seat: free, traits: bs.traits, rng: Math.random });
+        bs.profile = genProfile();
+        bs.bot = new Bot({ seat: free, traits: bs.profile.traits, rng: Math.random });
         this._broadcast();
         return undefined;
       }
@@ -241,7 +241,7 @@ class Room {
       const s = this.seats[k];
       s.takeover = null;
       s.pendingReclaim = false;
-      if (s.kind === 'bot') s.bot = new Bot({ seat: k, traits: s.traits, rng: Math.random });
+      if (s.kind === 'bot') s.bot = new Bot({ seat: k, traits: s.profile.traits, rng: Math.random });
     }
     this._after(this.game.drainEvents());
     return undefined;
@@ -376,7 +376,7 @@ class Room {
         connected: s.kind === 'human' ? s.connected : null,
         botControlled: s.kind === 'bot' || !!s.takeover,
         reclaiming: !!s.pendingReclaim,
-        traits: !started && s.kind === 'bot' ? s.traits : null,
+        profile: !started && s.kind === 'bot' && s.profile ? { name: s.profile.name, desc: s.profile.desc, level: s.profile.level, avg: s.profile.skill, traits: s.profile.traits } : null,
       })),
     };
   }
