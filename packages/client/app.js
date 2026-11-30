@@ -10,6 +10,9 @@
     ['score', 'Hedef ve skor bilinci'], ['aggression', 'Saldırganlık'], ['risk', 'Risk yönetimi'],
     ['consistency', 'Karar tutarlılığı'],
   ];
+  var CAT = [['ÇZ', 'c1'], ['Z', 'c2'], ['O', 'c3'], ['G', 'c4'], ['ÇG', 'c5']];
+  function catOf(v) { return CAT[v < 21 ? 0 : v < 41 ? 1 : v < 61 ? 2 : v < 81 ? 3 : 4]; }
+  var LEVEL_NAMES = ['Çok Zayıf', 'Zayıf', 'Orta', 'Güçlü', 'Çok Güçlü'];
   var LEVEL_CLASS = { 'Çok Zayıf': 'lv0', 'Zayıf': 'lv1', 'Orta': 'lv2', 'Güçlü': 'lv3', 'Çok Güçlü': 'lv4' };
   var STORE_KEY = '358-oturum';
 
@@ -25,6 +28,7 @@
     connected: false, joined: false, you: null, room: null, game: null, log: [],
     selected: [], assign: {}, active: null, exSeen: 0, exHand: null, exInit: false, fxQueue: [], fxBusy: false, sig: '', showScore: false, showLog: false,
     loginError: '', pending: false, form: { name: '', room: '' },
+    lobbyTraits: {}, mode3d: false, scene: 'off', lastWinner: null, lastTrick: null, sound: true,
   };
   var ws = null;
   var app = document.getElementById('app');
@@ -67,6 +71,85 @@
     toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
   }
 
+
+  // Yelpaze açıları (derece, ortası 0): kartlar arası `step`, gruplar arasında ek `gap`; toplam açıklık `max`'ı aşarsa daralır
+  function fanAngles(groupSizes, opt) {
+    opt = opt || {};
+    var step = opt.step || 3.9, gap = opt.gap == null ? 2.2 : opt.gap, max = opt.max || 56, raw = [], a = 0;
+    groupSizes.forEach(function (n, gi) {
+      for (var i = 0; i < n; i++) { if (raw.length) a += step + (i === 0 && gi > 0 ? gap : 0); raw.push(a); }
+    });
+    if (!raw.length) return raw;
+    var span = raw[raw.length - 1], k = span > max ? max / span : 1;
+    return raw.map(function (v) { return Math.round((v - span / 2) * k * 100) / 100; });
+  }
+
+  // ---------- 3D masa (Rıfkı sahnesi, three.js) ----------
+  function webglOk() {
+    try { var c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; }
+  }
+  var CAN_SCENE = webglOk();
+  try { S.mode3d = CAN_SCENE && localStorage.getItem('358.3d') !== '0'; } catch (e) { S.mode3d = CAN_SCENE; }
+  var table3d = null;
+  function syncScene() {
+    var game = document.querySelector('.game');
+    if (!game || !S.mode3d) { if (table3d) table3d.stop(); return; }
+    if (!table3d) { loadScene(); return; }
+    if (S.scene !== 'ready') return;
+    try { table3d.sync(game, { me: S.you, winnerSeat: S.lastWinner }); } catch (err) { console.error(err); fallback3d('error'); }
+  }
+  function loadScene() {
+    if (S.scene === 'loading' || S.scene === 'failed') return;
+    S.scene = 'loading';
+    import('./table3d.js').then(function (m) {
+      table3d = m.createTable3D({ onFallback: fallback3d, governor: location.search.indexOf('gov=0') < 0 });
+      S.scene = 'ready';
+    }).catch(function (err) {
+      console.error(err);
+      S.scene = 'failed'; S.mode3d = false; CAN_SCENE = false;
+      toast('3D masa yüklenemedi, 2D görünüm açıldı');
+    }).then(function () { render(); });
+  }
+  function fallback3d(reason) {
+    S.mode3d = false;
+    if (reason === 'context' || reason === 'error') { try { if (table3d) table3d.dispose(); } catch (e) { /* yoksay */ } table3d = null; S.scene = 'off'; } else if (table3d) table3d.stop();
+    toast(reason === 'slow' ? 'Cihaz yavaş: 2D görünüme geçildi' : '3D çizim hata verdi: 2D görünüme geçildi');
+    render();
+  }
+  function toggle3d() {
+    S.mode3d = !S.mode3d;
+    try { localStorage.setItem('358.3d', S.mode3d ? '1' : '0'); } catch (e) { /* yoksay */ }
+    if (!S.mode3d && table3d) table3d.stop();
+    render();
+  }
+  var resizeQueued = false;
+  function onResize() { if (resizeQueued || !table3d) return; resizeQueued = true; requestAnimationFrame(function () { resizeQueued = false; if (table3d) table3d.refresh(); }); }
+  window.addEventListener('resize', onResize);
+  window.addEventListener('orientationchange', onResize);
+
+
+  // ---------- sesler (Web Audio, dosya yok) ----------
+  var snd = null;
+  import('./sound.js').then(function (m) { snd = m; S.sound = m.soundEnabled(); render(); }).catch(function () { /* sessiz kal */ });
+  function unlockSound() { if (snd) snd.unlock(); }
+  document.addEventListener('pointerdown', unlockSound, { passive: true });
+  document.addEventListener('keydown', unlockSound, { passive: true });
+  document.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('.game')) e.preventDefault(); });
+  function toggleFullscreen() {
+    try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) { /* yoksay */ }
+  }
+  function toggleSound() { if (!snd) return; S.sound = !S.sound; snd.setSoundEnabled(S.sound); if (S.sound) { snd.unlock(); snd.sfx.card(); } render(); }
+  function playCues(prev, next) {
+    if (!snd || !next) return;
+    var sameHand = prev && prev.handNo === next.handNo;
+    var pl = prev ? prev.trick.length : 0;
+    if (prev && !sameHand) snd.sfx.deal();
+    else if (sameHand && next.trick.length > pl) snd.sfx.card();
+    else if (sameHand && pl > 0 && next.trick.length === 0) snd.sfx.sweep();
+    var mine = function (g) { return !!g && g.phase === 'play' && g.actor === S.you && !g.botControlled; };
+    if (mine(next) && !mine(prev)) snd.sfx.turn();
+  }
+
   // ---------- bağlantı ----------
   function send(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
 
@@ -100,9 +183,15 @@
       S.joined = true;
       S.you = m.you;
       S.room = m.room;
+      var prevGame = S.game;
       S.game = m.game;
       S.log = m.log || [];
       S.pending = false;
+      if (S.game && S.game.phase === 'trickEnd') {
+        S.lastWinner = trickWinner(S.game.trick, S.game.trump);
+        if (!prevGame || prevGame.phase !== 'trickEnd') S.lastTrick = { hand: S.game.handNo, plays: S.game.trick.map(function (p) { return { seat: p.seat, card: p.card }; }), winner: S.lastWinner };
+      }
+      playCues(prevGame, S.game);
       var sg = sigOf();
       if (sg !== S.sig) { S.selected = []; S.assign = {}; S.active = null; S.sig = sg; }
       render();
@@ -331,7 +420,7 @@
     opts = opts || {};
     var s = suitOf(c);
     var cls = 'card' + (isRed(s) ? ' red' : '') + (opts.cls ? ' ' + opts.cls : '');
-    return h('div', { class: cls, onclick: opts.onclick, title: SUIT_NAME[s] + ' ' + rankLabel(rankOf(c)) },
+    return h('div', { class: cls, onclick: opts.onclick, 'data-card': c, title: SUIT_NAME[s] + ' ' + rankLabel(rankOf(c)) },
       h('span', { class: 'r' }, rankLabel(rankOf(c))),
       h('span', { class: 's' }, SYM[s]),
       h('span', { class: 'big' }, SYM[s]));
@@ -352,6 +441,7 @@
       if (g.phase === 'handEnd') app.appendChild(handEndModal());
       if (g.phase === 'gameEnd' && !S.showScore) app.appendChild(gameEndModal());
     }
+    syncScene();
     if (!S.connected) app.appendChild(h('div', { class: 'overlay', style: 'background:rgba(0,0,0,.45)' }, h('div', { class: 'modal' }, 'Bağlantı koptu, yeniden bağlanılıyor…')));
   }
 
@@ -394,25 +484,38 @@
           !s.connected ? h('span', { class: 'chip warn' }, 'bağlantı yok') : null);
       }
       var pr = s.profile;
-      var traits = pr ? h('div', null,
-        h('div', { class: 'arch' },
-          h('span', { class: 'arch-name' }, pr.name),
-          h('span', { class: 'chip lv ' + (LEVEL_CLASS[pr.level] || '') }, pr.level + ' · beceri ' + pr.avg),
-          h('div', { class: 'arch-desc muted small' }, pr.desc)),
+      var open = !!S.lobbyTraits[i];
+      var lvIdx = pr ? Math.max(0, LEVEL_NAMES.indexOf(pr.level)) : 0;
+      var dots = h('span', { class: 'dots ' + (pr ? LEVEL_CLASS[pr.level] || '' : '') });
+      for (var d = 0; d < 5; d++) dots.appendChild(h('i', { class: d <= lvIdx ? 'on' : '' }));
+      var info = pr ? h('div', { class: 'arch-info' },
+        h('div', { class: 'arch-name' }, pr.name),
+        h('div', { class: 'arch-lv' }, dots, h('span', { class: 'chip lv ' + (LEVEL_CLASS[pr.level] || '') }, pr.level + ' · beceri ' + pr.avg))) : null;
+      var detail = pr && open ? h('div', { class: 'bot-detail' },
+        h('p', { class: 'muted small' }, pr.desc),
         h('div', { class: 'traits' }, TRAITS.map(function (t) {
-          return h('div', { class: 'trait' }, h('span', { class: 'trait-name' }, t[1]), h('span', { class: 'bar' }, h('i', { style: 'width:' + pr.traits[t[0]] + '%' })), h('span', { class: 'trait-val' }, pr.traits[t[0]]));
+          var v = pr.traits[t[0]], c = catOf(v);
+          return h('div', { class: 'trait' }, h('span', { class: 'trait-name' }, t[1]), h('span', { class: 'bar' }, h('i', { style: 'width:' + v + '%' })), h('span', { class: 'trait-val' }, v), h('span', { class: 'trait-cat ' + c[1] }, c[0]));
         }))) : null;
       return h('li', { class: 'seat bot' },
-        h('div', { class: 'seat-head' }, seatNo(i), h('span', { class: 'seat-name' }, s.name), h('span', { class: 'chip' }, '🤖 Bilgisayar'),
+        h('div', { class: 'seat-head' }, seatNo(i), h('span', { class: 'seat-name' }, s.name), h('span', { class: 'chip' }, '🤖 Bilgisayar')),
+        h('div', { class: 'arch-row' }, info,
+          h('button', { class: 'small', onclick: function () { S.lobbyTraits[i] = !open; render(); } }, open ? 'Gizle' : 'Özellikler'),
           isHost ? h('button', { class: 'small danger', onclick: function () { send({ t: 'removeBot', seat: i }); } }, 'Botu çıkar') : null),
-        traits);
+        detail);
     });
+    var bulk = isHost ? h('div', { class: 'bulk' }, h('h3', null, 'Toplu bot seçimi'),
+      h('div', { class: 'band-row' }, [['Çok zayıf – Orta', 0, 2], ['Zayıf – Güçlü', 1, 3], ['Orta – Çok güçlü', 2, 4]].map(function (b) {
+        return h('button', { class: 'band', disabled: full, onclick: function () { send({ t: 'addBots', min: b[1], max: b[2] }); } }, b[0]);
+      })),
+      h('p', { class: 'muted small' }, 'Boş koltukları seçilen seviye aralığındaki arketiplerle doldurur. Tek tek eklemek için “Bot ekle” (tüm arketiplerden rastgele).')) : null;
     return h('main', { class: 'lobby' },
       h('header', { class: 'lobby-head' },
         h('div', null, h('div', { class: 'muted small' }, 'Oda kodu'), h('div', { class: 'code' }, r.code)),
         h('button', { onclick: function () { copy(r.code); } }, 'Kopyala')),
       h('ul', { class: 'seats' }, rows),
-      h('p', { class: 'muted small' }, 'Botlar rastgele bir arketipten üretilir; özellikler 1–100 arasıdır ve oyun başlayınca gizlenir'),
+      bulk,
+      h('p', { class: 'muted small' }, 'Her bot 16 arketipten biri olarak üretilir; özellikler (1–100) arketipin aralıklarından rastgele çekilir. Oyun başlayınca gizlenir.'),
       h('div', { class: 'lactions' },
         isHost ? h('button', { disabled: full, onclick: function () { send({ t: 'addBot' }); } }, 'Bot ekle') : null,
         isHost ? h('button', { class: 'primary', disabled: !full, onclick: function () { send({ t: 'start' }); } }, 'Oyunu başlat') : null,
@@ -436,10 +539,11 @@
     var target = g.targets[i];
     var won = g.tricksWon[i];
     var pct = Math.min(100, Math.round((won / target) * 100));
-    return h('div', { class: 'seatbox' + (turnSeat === i ? ' turn' : '') },
+    return h('div', { class: 'seatbox' + (turnSeat === i ? ' turn' : ''), 'data-seat': i },
       h('div', { class: 'top' },
         h('div', { class: 'name' }, s.name,
-          s.kind === 'bot' || s.botControlled ? h('span', { class: 'chip' }, 'bot') : null,
+          s.kind === 'bot' || s.botControlled ? h('span', { class: 'botico', title: 'Bilgisayar' }, '🤖') : null,
+          turnSeat === i && (s.kind === 'bot' || s.botControlled) && g.phase === 'play' ? h('span', { class: 'think', 'aria-label': 'düşünüyor' }, h('i'), h('i'), h('i')) : null,
           s.kind === 'human' && s.connected === false ? h('span', { class: 'chip warn' }, 'koptu') : null,
           s.reclaiming ? h('span', { class: 'chip' }, 'geri alacak') : null),
         h('div', { class: 'target', title: 'Hedef' }, target)),
@@ -447,13 +551,33 @@
       h('div', { class: 'meta' },
         h('span', null, 'Alınan ' + won + '/' + target),
         h('span', null, 'Puan ' + signed(g.totals[i]))),
-      withBacks ? backs(g.counts[i]) : null);
+      h('div', { class: 'sp-cards' }, withBacks ? backs(g.counts[i]) : null, takenEl(won)));
   }
 
+  // alınan eller: yatay kart (3D'de kalınlığı el sayısı kadar yığın) + yanındaki HTML sayı
+  function takenEl(n) {
+    return h('div', { class: 'taken', 'data-tricks': n, title: 'Alınan eller: ' + n }, n > 0 ? h('span', { class: 'bk land' }) : null, n > 0 ? h('b', null, n) : null);
+  }
+
+  // Son el kutusu: masadan bağımsız, son biten elin kartları; atan oyuncunun baş harfi kartın sağ üstünde
+  function lastBox() {
+    var lt = S.lastTrick;
+    if (!lt || !S.game || lt.hand !== S.game.handNo) return null;
+    return h('div', { class: 'lastbox' }, h('div', { class: 'lt-title' }, 'Son el'),
+      h('div', { class: 'lt-cards' }, lt.plays.map(function (p) {
+        var c = p.card, s = suitOf(c);
+        return h('div', { class: 'lt-play' + (p.seat === lt.winner ? ' won' : '') },
+          h('div', { class: 'mini' + (isRed(s) ? ' red' : '') }, h('span', null, rankLabel(rankOf(c))), h('span', null, SYM[s])),
+          h('span', { class: 'lt-who' }, nm(p.seat).charAt(0).toLocaleUpperCase('tr')));
+      })));
+  }
+
+  // bot eli: yelpaze; kartlar `--rot` kadar döner (3D'de bu kutular sahnedeki sırtların yerini belirler)
   function backs(n) {
-    var el = h('div', { class: 'backs' });
-    for (var k = 0; k < n; k++) el.appendChild(h('i'));
-    return el;
+    var angles = fanAngles([n], { step: 4.4 });
+    var fan = h('div', { class: 'fan' });
+    angles.forEach(function (a) { var b = h('span', { class: 'bk' }); b.style.setProperty('--rot', a + 'deg'); fan.appendChild(b); });
+    return h('div', { class: 'backs', 'aria-label': String(n) }, fan);
   }
 
   // üst çubukta tek satır: ne yapılacak / ne yapılıyor
@@ -499,26 +623,32 @@
 
     var winner = g.phase === 'trickEnd' ? trickWinner(g.trick, g.trump) : -1;
     var slots = g.trick.map(function (p) {
-      return h('div', { class: 'slot p' + relPos(p.seat) + (p.seat === winner ? ' win' : '') }, cardEl(p.card));
+      return h('div', { class: 'slot p' + relPos(p.seat) + (p.seat === winner ? ' win' : ''), 'data-seat': p.seat, 'data-ord': g.trick.indexOf(p) }, cardEl(p.card));
     });
 
     var myTurn = g.actor === me && !g.botControlled;
 
     var note = statusText();
-    return h('div', { class: 'game' },
+    var scene3d = S.mode3d && S.scene === 'ready';
+    return h('div', { class: 'game' + (scene3d ? ' mode3d' : '') },
       h('div', { class: 'topbar' },
         h('div', { class: 'info' },
           h('span', { class: 'handno' }, 'El ' + g.handNo + '/' + g.totalHands),
           h('span', { class: 'pill trump' }, trumpPill)),
         h('div', { class: 'row' },
           h('button', { class: 'ghost small', onclick: function () { S.showScore = true; render(); } }, 'Puan cetveli'),
-          h('button', { class: 'ghost small', onclick: function () { S.showLog = true; render(); } }, 'Günlük')),
+          CAN_SCENE ? h('button', { class: 'ghost small' + (S.mode3d ? ' on' : ''), 'aria-pressed': String(!!S.mode3d), title: S.mode3d ? '2D görünüme geç' : '3D görünüme geç', onclick: toggle3d }, S.mode3d ? '3D' : '2D') : null,
+          document.fullscreenEnabled ? h('button', { class: 'ghost small', title: 'Tam ekran', 'aria-label': 'Tam ekran', onclick: toggleFullscreen }, '⛶') : null,
+          snd ? h('button', { class: 'ghost small', 'aria-pressed': String(!!S.sound), title: S.sound ? 'Sesi kapat' : 'Sesi aç', onclick: toggleSound }, S.sound ? '🔊' : '🔇') : null,
+          h('button', { class: 'ghost small', onclick: function () { S.showLog = true; render(); } }, 'Günlük'),
+          h('button', { class: 'ghost small danger', onclick: function () { if (confirm('Odadan çıkılsın mı?')) send({ t: 'leave' }); } }, 'Çık')),
         h('div', { class: 'note' + (myTurn ? ' mine' : '') }, note || '\u00a0')),
       h('div', { class: 'board' },
         h('div', { class: 'pos-l' }, seatBox(opp1, true)),
         h('div', { class: 'pos-r' }, seatBox(opp2, true)),
         h('div', { class: 'center' }, centerEl(slots)),
-        h('div', { class: 'pos-m' }, seatBox(me, false))),
+        h('div', { class: 'pos-m' }, seatBox(me, false)),
+        scene3d ? lastBox() : null),
       actionPanel(),
       handEl());
   }
@@ -595,7 +725,8 @@
     var kind = legal ? legal.kind : null;
     var wrap = h('div', { class: 'hand' + (kind === 'play' ? ' act-play' : '') });
     var fresh = newCards();
-    groupHand(g.hand).forEach(function (cards) {
+    var hg = groupHand(g.hand), angles = fanAngles(hg.map(function (x) { return x.length; })), ai = 0;
+    hg.forEach(function (cards) {
       var grp = h('div', { class: 'suit-group', style: 'min-width: calc(var(--cw) + ' + (cards.length - 1) + ' * var(--cw) * 0.36)' });
       cards.forEach(function (c) {
         var can = false;
@@ -605,6 +736,7 @@
         var sel = kind === 'pass' ? owner >= 0 : S.selected.indexOf(c) >= 0;
         var cls = (can ? 'can ' : '') + (kind === 'play' && !can ? 'dim ' : '') + (sel ? 'sel' : '') + (owner >= 0 ? ' g' + owner : '') + (fresh[c] ? ' new' : '');
         var el = cardEl(c, { cls: cls.trim(), onclick: can ? function () { onHandClick(c); } : null });
+        el.style.setProperty('--rot', angles[ai++] + 'deg');
         if (owner >= 0 && legal.givers.length > 1) el.setAttribute('data-to', nm(legal.givers[owner].seat).charAt(0).toUpperCase());
         grp.appendChild(el);
       });

@@ -19,6 +19,7 @@ const crypto = require('crypto');
 const { Game } = require('../engine');
 const { cardLabel, SUIT_NAMES, SUIT_SYMBOLS } = require('../engine/cards');
 const { Bot, genProfile, pickName, randomAction } = require('../ai');
+const { LEVELS } = require('../ai/personality');
 
 function readConfig() {
   return {
@@ -200,6 +201,25 @@ class Room {
         bs.name = pickName(Math.random, this._takenNames());
         bs.profile = genProfile();
         bs.bot = new Bot({ seat: free, traits: bs.profile.traits, rng: Math.random });
+        this._broadcast();
+        return undefined;
+      }
+      case 'addBots': { // boş koltukları seviye aralığındaki (LEVELS indeksi min..max) arketiplerle doldurur
+        if (this.host !== i) return err('Sadece oda sahibi bot ekleyebilir');
+        if (this.game && this.game.phase !== 'gameEnd') return err('Oyun sürüyor');
+        const lo = Math.max(0, Math.min(4, Number(msg.min) | 0)), hi = Math.max(lo, Math.min(4, Number(msg.max) | 0));
+        let free = this._freeSeat();
+        if (free < 0) return err('Boş koltuk yok');
+        while (free >= 0) {
+          let prof = null;
+          for (let n = 0; n < 500 && !prof; n++) { const c = genProfile(); const li = LEVELS.indexOf(c.level); if (li >= lo && li <= hi) prof = c; }
+          const bs = this.seats[free];
+          bs.kind = 'bot';
+          bs.name = pickName(Math.random, this._takenNames());
+          bs.profile = prof || genProfile();
+          bs.bot = new Bot({ seat: free, traits: bs.profile.traits, rng: Math.random });
+          free = this._freeSeat();
+        }
         this._broadcast();
         return undefined;
       }

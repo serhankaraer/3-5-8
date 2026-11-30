@@ -82,3 +82,12 @@ test/             personality.js (arketip örnekleme), rules.js, exchange.js, si
 `act{action}` (action: `discard{cards[4]}` | `trump{suit}` | `pass{card}` | `play{card}`).
 
 Sunucu → istemci: `joined{room,seat,token}`, `update{you,room,game,log}` (her değişiklikte, oyuncuya özel süzülmüş), `error{msg,fatal?}`, `left`.
+
+## 3D görünüm (three.js)
+
+- Sahne Rıfkı'dan uyarlandı (`packages/client/table3d.js`, `cardart.js`, `scene-plan.js`, `vendor/three.module.min.js`). Yerleşimi HTML belirler; kartlar canvas'ta çizilir, kart öğeleri tıklanabilir kalır ama görünmez. Üst çubukta 3D/2D düğmesi; WebGL yoksa, cihaz yavaşsa ya da yükleme hata verirse 2D'ye dönülür.
+- Oyuncular masada 120° aralıkla: ben altta, botlar sol üstte ve sağ üstte; koyu oyuncu bölgesi yok, sıra için renklendirme yok (sıra yalnızca üst çubuktaki metinde).
+- El yelpaze (renk gruplu), botların eli kapalı kart yelpazesi, masadaki kart boyutu Rıfkı'nın son boyutunda. Alınan eller oyuncunun yanında yatay kart yığını (kalınlık = el sayısı) + sayı.
+- "Son el" kutusu: masadan bağımsız, son biten elin kartları; atan oyuncunun baş harfi kartın sağ üstünde, eli alan altın çerçeveli.
+- Sesler Web Audio ile (kart atma, el toplama, dağıtma, sıra sende) ve ses açma/kapama düğmesi. Dokunmada uzun basma menüsü kapalı.
+- Kart değişimi animasyonu ve masa ortasındaki yer/iletme paneli şimdilik 2D katmanda.

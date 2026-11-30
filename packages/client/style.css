@@ -10,8 +10,10 @@
   --panel: rgba(255, 255, 255, 0.07);
   --line: rgba(255, 255, 255, 0.16);
   --cw: clamp(34px, min(7.4vw, 10dvh), 78px);
-  --tw: clamp(44px, min(13vw, 11dvh), 72px);
+  --tw: clamp(39px, min(9.3vw, 11.4dvh), 78px);
   --ch: calc(var(--cw) * 1.42);
+  --bw: clamp(22px, min(5vw, 6.4dvh), 46px);
+  --bh: calc(var(--bw) * 1.42);
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; background: radial-gradient(ellipse at 50% 20%, var(--felt-2), var(--felt) 75%) fixed; color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -62,8 +64,6 @@ h1, h2, h3 { margin: 0 0 8px; }
 .progress > i { display: block; height: 100%; background: #5fd08a; }
 .progress.over > i { background: var(--gold); }
 .seatbox .meta { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
-.backs { display: flex; margin-top: 6px; height: 22px; }
-.backs i { width: 12px; height: 20px; margin-right: -6px; border-radius: 5px; background: repeating-linear-gradient(45deg, #24608f 0 4px, #1a4a70 4px 8px); border: 2px solid #e9edf2; box-shadow: 1px 0 3px rgba(0, 0, 0, 0.5); }
 
 
 .card { position: relative; width: var(--cw); height: var(--ch); background: var(--card); color: var(--card-ink); border-radius: 7px; border: 1px solid #b9b6a8; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45); flex: none; user-select: none; transition: transform 0.12s, margin 0.12s; }
@@ -165,7 +165,6 @@ table.sheet { table-layout: fixed; font-variant-numeric: tabular-nums; }
 .board .pos-l { grid-area: l; justify-self: center; width: min(100%, 300px); }
 .board .pos-r { grid-area: r; justify-self: center; width: min(100%, 300px); }
 .board .pos-m { grid-area: m; justify-self: center; width: min(100%, 520px); }
-.seatbox .backs { margin-top: 6px; }
 .center { grid-area: c; position: relative; min-height: 0; display: flex; align-items: center; justify-content: center; }
 /* üç oyuncu masada 120 derece aralıkla: ben altta, botlar sol üstte ve sağ üstte */
 .trick { position: relative; width: calc(var(--tw) * 2.5); height: calc(var(--tw) * 1.42 * 2.45); }
@@ -274,3 +273,104 @@ table.sheet { table-layout: fixed; font-variant-numeric: tabular-nums; }
 .chip.lv2 { background: #6b6b3a; color: #fff; }
 .chip.lv3 { background: #2f6b4a; color: #fff; }
 .chip.lv4 { background: #2b5a8a; color: #fff; }
+
+/* bot eli: yelpaze (Rıfkı). Kartlar aynı noktadan `--rot` kadar, yelpazenin altındaki eksen etrafında döner; yelpaze masanın ortasına bakar. */
+.backs { position: relative; width: calc(var(--bw) * 5.6); height: calc(var(--bh) * 1.45); margin: 4px auto 0; }
+.backs .fan { position: absolute; left: 50%; top: 50%; width: calc(var(--bw) * 5.6); height: calc(var(--bh) * 1.45); margin: calc(var(--bh) * -0.725) 0 0 calc(var(--bw) * -2.8); transform: rotate(180deg); }
+.backs .bk { position: absolute; left: 50%; bottom: calc(var(--bh) * 0.45); margin-left: calc(var(--bw) / -2); width: var(--bw); height: var(--bh); border-radius: 5px; box-sizing: border-box;
+  background: repeating-linear-gradient(45deg, #24608f 0 4px, #1a4a70 4px 8px); border: 2px solid #e9edf2; box-shadow: 1px 0 3px rgba(0, 0, 0, 0.5);
+  transform-origin: 50% calc(100% + var(--bw) * 3.6); transform: rotate(var(--rot, 0deg)); }
+.topbar button.on { border-color: var(--gold); color: var(--gold); }
+
+/* ---------- 3D görünüm (Rıfkı sahnesi) ---------- */
+/* Yerleşimi HTML belirler; kartlar canvas'ta (3D) çizilir. Kart öğeleri tıklanabilir kalır ama görünmez. */
+.game { position: relative; }
+.game > canvas.scene3d { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; display: block; }
+.game.mode3d .topbar { position: relative; z-index: 4; }
+.game.mode3d .actions { position: relative; z-index: 4; }
+.game.mode3d .board { background: none; box-shadow: none; }
+.game.mode3d .board::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.45); pointer-events: none; z-index: 2; }
+.game.mode3d .seatbox { position: relative; z-index: 3; }
+.game.mode3d .slot .card,
+.game.mode3d .backs .bk { opacity: 0; box-shadow: none; filter: none; }
+.game.mode3d .slot.win .card { box-shadow: none; }
+.game.mode3d .hand .card { transition: none; opacity: 0; }
+.game.mode3d .center .prep, .game.mode3d .center .trick { position: relative; z-index: 3; }
+/* el: yelpaze */
+.game.mode3d .hand { position: relative; display: block; overflow: visible; padding: 0; z-index: 1; --lift-y: calc(var(--cw) * 0.75); height: calc(var(--ch) * 1.52 + 14px + var(--lift-y));
+  --fan-r: min(calc(var(--cw) * 8.2), calc((100vw - 24px - var(--cw) * 1.9) / 0.94)); width: calc(var(--fan-r) * 0.95 + var(--cw)); justify-self: center; }
+.game.mode3d .hand .suit-group { display: contents; min-width: 0 !important; }
+.game.mode3d .hand .card,
+.game.mode3d .hand.act-play .card.can,
+.game.mode3d .hand.act-play .card.can:hover,
+.game.mode3d .hand .card.sel {
+  position: absolute; left: 50%; bottom: calc(var(--ch) * 0.52 + var(--lift-y)); margin-left: calc(var(--cw) / -2);
+  flex: none; width: var(--cw); min-width: 0; height: var(--ch); overflow: visible; box-shadow: none; background: transparent; border-color: transparent;
+  transform-origin: 50% calc(100% + var(--fan-r)); transform: rotate(var(--rot, 0deg)) translateY(calc(var(--lift, 0px) * -1));
+}
+.game.mode3d .hand.act-play .card.can { --lift: 12px; }
+.game.mode3d .hand.act-play .card.can:hover { --lift: 20px; }
+.game.mode3d .hand .card.sel, .game.mode3d .hand .card.sel:hover { --lift: 26px; }
+
+/* ---------- alınan eller, Son el, ses, dokunma (Rıfkı notları) ---------- */
+.game { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+.sp-cards { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 6px; }
+.taken { display: flex; align-items: center; gap: 4px; }
+.taken b { color: var(--gold); font-size: 0.82rem; }
+.bk.land { position: static; flex: none; width: var(--bh); height: var(--bw); box-sizing: border-box; border-radius: 4px; border: 2px solid #e9edf2;
+  background: repeating-linear-gradient(45deg, #24608f 0 4px, #1a4a70 4px 8px); box-shadow: 1px 0 3px rgba(0, 0, 0, 0.5); }
+.lastbox { position: absolute; left: 50%; top: 6px; transform: translateX(-50%); z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px 10px 5px; border-radius: 10px; background: rgba(0, 0, 0, 0.3); pointer-events: none; }
+.lt-title { font-size: 0.68rem; color: var(--muted); letter-spacing: 0.4px; }
+.lt-cards { display: flex; gap: 8px; }
+.lt-play { position: relative; }
+.lt-play .mini { width: 30px; height: 42px; display: flex; flex-direction: column; align-items: flex-start; padding: 2px 0 0 3px; box-sizing: border-box; border-radius: 5px; background: var(--card); color: var(--card-ink); border: 1px solid #b9b6a8; font-weight: 800; font-size: 0.8rem; line-height: 1.05; }
+.lt-play .mini.red { color: var(--red); }
+.lt-play.won .mini { box-shadow: 0 0 0 2px var(--gold); }
+.lt-who { position: absolute; right: -5px; top: -6px; min-width: 1.35em; height: 1.35em; padding: 0 2px; border-radius: 999px; background: #fff; color: #1a1a1a; border: 1px solid #777; font-size: 0.62rem; font-weight: 800; line-height: 1.2em; text-align: center; }
+
+/* ---------- 3D: oyuncular masada 120 derece aralıkla, koyu bölge yok, sıra renklendirmesi yok ---------- */
+.game.mode3d { --bw: clamp(20px, min(5vw, 5.6dvh), 38px); }
+.game.mode3d .board { display: block; position: relative; container-type: size; --rx: 31cqw; --ry: min(calc(50cqh - 56px), 31cqw); }
+.game.mode3d .board .pos-l, .game.mode3d .board .pos-r, .game.mode3d .board .pos-m { position: absolute; z-index: 3; justify-self: auto; transform: translate(-50%, -50%); }
+.game.mode3d .board .pos-l, .game.mode3d .board .pos-r { width: min(46cqw, 210px); top: calc(50% - 0.5 * var(--ry)); }
+.game.mode3d .board .pos-l { left: calc(50% - 0.866 * var(--rx)); }
+.game.mode3d .board .pos-r { left: calc(50% + 0.866 * var(--rx)); }
+.game.mode3d .board .pos-m { width: min(70cqw, 300px); left: 50%; top: calc(50% + var(--ry)); }
+.game.mode3d .center { position: absolute; inset: 0; pointer-events: none; }
+.game.mode3d .center .prep, .game.mode3d .center .giverpanel { pointer-events: auto; }
+.game.mode3d .seatbox, .game.mode3d .seatbox.turn { background: transparent; border-color: transparent; box-shadow: none; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75); }
+.game.mode3d .seatbox .progress { background: rgba(0, 0, 0, 0.28); }
+.game.mode3d .taken .bk { opacity: 0; box-shadow: none; }
+@media (orientation: landscape) {
+  .game.mode3d { --tw: clamp(34px, 7.4dvh, 58px); --bw: clamp(18px, 4.2dvh, 34px); }
+  .game.mode3d .hand { --lift-y: calc(var(--cw) * 0.3); height: calc(var(--ch) * 1.4 + 10px + var(--lift-y)); }
+}
+/* botlar: koltuk noktası kutunun alt kısmında (eli/yelpazesi o noktada); kutu yukarı kayar, ortadaki kartlarla çakışmaz */
+.game.mode3d .board .pos-l, .game.mode3d .board .pos-r { transform: translate(-50%, -80%); }
+@media (orientation: landscape) {
+  .game.mode3d .board .pos-l, .game.mode3d .board .pos-r { transform: translate(-50%, -55%); }
+  .game.mode3d .lastbox { left: 12px; top: auto; bottom: 10px; transform: none; }
+}
+
+/* lobi: bot kartı (Rıfkı): seviye noktaları, Özellikler/Gizle, kategori etiketleri, toplu seçim */
+.arch-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.arch-row .arch-info { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; margin-right: auto; min-width: 0; }
+.arch-lv { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.dots { display: inline-flex; gap: 3px; }
+.dots i { width: 14px; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.22); }
+.dots.lv0 i.on { background: #ff9b9b; } .dots.lv1 i.on { background: #ffc86b; } .dots.lv2 i.on { background: #cfd8d2; } .dots.lv3 i.on { background: #8ef0b0; } .dots.lv4 i.on { background: #7cc4ff; }
+.bot-detail { margin-top: 8px; }
+.trait { grid-template-columns: 1fr 90px 28px 30px; }
+.lobby .trait { grid-template-columns: 1fr 90px 28px 30px; }
+.trait-cat { font-size: 0.68rem; font-weight: 700; text-align: center; padding: 0 3px; border-radius: 4px; border: 1px solid currentColor; opacity: 0.9; }
+.trait-cat.c1 { color: #ff9b9b; } .trait-cat.c2 { color: #ffc86b; } .trait-cat.c3 { color: #cfd8d2; } .trait-cat.c4 { color: #8ef0b0; } .trait-cat.c5 { color: #7cc4ff; }
+.bulk { margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 12px; background: rgba(255, 255, 255, 0.04); }
+.bulk h3 { margin: 0 0 8px; font-size: 0.95rem; }
+.band-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.band-row .band { flex: 1 1 140px; }
+/* masada oyuncu adı: 🤖 simgesi ve düşünüyor noktaları (renk değil, hareket) */
+.botico { font-size: 0.95rem; margin-left: 4px; }
+.think { display: inline-flex; gap: 3px; margin-left: 6px; padding: 3px 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); vertical-align: middle; }
+.think i { width: 5px; height: 5px; border-radius: 50%; background: #fff; opacity: 0.35; animation: think 1.2s infinite; }
+.think i:nth-child(2) { animation-delay: 0.2s; } .think i:nth-child(3) { animation-delay: 0.4s; }
+@keyframes think { 0%, 60%, 100% { opacity: 0.35; } 30% { opacity: 1; } }
