@@ -377,6 +377,12 @@ function rotationOf(el, stop) {
         rot: rotationOf(el, game), winner: slot.classList.contains('win') });
     }
 
+    // Yer (kitty): masanın kuzeyindeki kapalı kartlar
+    [...game.querySelectorAll('.kitty .fstack i')].forEach((b, i) => {
+      const r = rel(b);
+      out.push({ key: `back:floor:${i}`, role: 'back', seat: 'floor', idx: i, x: r.x + r.w / 2, y: r.y + r.h / 2, w: b.offsetWidth, h: b.offsetHeight, rot: rotationOf(b, game) });
+    });
+
     // Bot elleri: yelpaze; her sırt kendi boyutunda ve toplam dönüşüyle (yelpaze yönü + yelpaze açısı) okunur.
     for (const box of game.querySelectorAll('.seatbox[data-seat]')) {
       const seat = Number(box.dataset.seat);

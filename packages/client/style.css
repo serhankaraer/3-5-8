@@ -73,9 +73,9 @@ h1, h2, h3 { margin: 0 0 8px; }
 .card .big { position: absolute; right: 5px; bottom: 3px; font-size: calc(var(--cw) * 0.62); line-height: 1; }
 .card.sm { --cw: 34px; }
 .actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; height: 46px; align-items: center; }
-.suitbtn { background: var(--card); color: var(--card-ink); border-color: transparent; font-size: 20px; min-width: 70px; }
+.suitbtn { background: var(--card); color: var(--card-ink); border-color: transparent; font-size: 20px; line-height: 1.15; min-width: 70px; min-height: 0; padding: 3px 12px; }
 .suitbtn.red { color: var(--red); }
-.suitbtn small { display: block; font-size: 11px; font-weight: 500; color: #555; }
+.suitbtn small { display: block; font-size: 11px; line-height: 1.2; font-weight: 500; color: #555; }
 .banner { text-align: center; background: #7a4b00; border-radius: 10px; padding: 6px 10px; margin-bottom: 6px; font-size: 13px; }
 .logstrip { margin-top: 8px; font-size: 12px; color: var(--muted); }
 .logstrip div { padding: 1px 0; }
@@ -167,11 +167,12 @@ table.sheet { table-layout: fixed; font-variant-numeric: tabular-nums; }
 .board .pos-m { grid-area: m; justify-self: center; width: min(100%, 520px); }
 .center { grid-area: c; position: relative; min-height: 0; display: flex; align-items: center; justify-content: center; }
 /* üç oyuncu masada 120 derece aralıkla: ben altta, botlar sol üstte ve sağ üstte */
-.trick { position: relative; width: calc(var(--tw) * 2.5); height: calc(var(--tw) * 1.42 * 2.45); }
-.slot { position: absolute; }
-.slot.p0 { left: 50%; bottom: 0; transform: translateX(-50%); }
-.slot.p1 { left: 0; top: 0; }
-.slot.p2 { right: 0; top: 0; }
+.trick { position: relative; width: calc(var(--tw) * 1.9); height: calc(var(--tw) * 1.42 * 1.4); }
+/* atılan kartlar üst üste biner; her yeni kart bir öncekinin sağ-alt tarafını örter, böylece öncekilerin köşe göstergesi görünür kalır */
+.slot { position: absolute; left: 0; top: 0; }
+.slot[data-ord="0"] { z-index: 1; transform: rotate(-4deg); }
+.slot[data-ord="1"] { z-index: 2; left: calc(var(--tw) * 0.45); top: calc(var(--tw) * 1.42 * 0.2); transform: rotate(2deg); }
+.slot[data-ord="2"] { z-index: 3; left: calc(var(--tw) * 0.9); top: calc(var(--tw) * 1.42 * 0.4); transform: rotate(6deg); }
 .slot .card { --cw: var(--tw); width: var(--tw); height: calc(var(--tw) * 1.42); display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; }
 .slot .card .r, .slot .card .s, .slot .card .big { position: static; }
 .slot .card .r { font-size: calc(var(--tw) * 0.36); line-height: 1; }
@@ -374,3 +375,39 @@ table.sheet { table-layout: fixed; font-variant-numeric: tabular-nums; }
 .think i { width: 5px; height: 5px; border-radius: 50%; background: #fff; opacity: 0.35; animation: think 1.2s infinite; }
 .think i:nth-child(2) { animation-delay: 0.2s; } .think i:nth-child(3) { animation-delay: 0.4s; }
 @keyframes think { 0%, 60%, 100% { opacity: 0.35; } 30% { opacity: 1; } }
+
+/* ---------- masa düzeni revizesi ---------- */
+/* yer (kitty): kuzeyde, büyük */
+.kitty { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 3px; pointer-events: none; }
+.kitty small { font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
+.kitty .fstack { height: calc(var(--tw) * 1.42); padding-left: 0; }
+.kitty .fstack i { width: var(--tw); height: calc(var(--tw) * 1.42); margin-left: calc(var(--tw) * -0.58); border-radius: 7px; }
+.kitty .fstack i:first-child { margin-left: 0; }
+.game.mode3d .kitty .fstack i { opacity: 0; box-shadow: none; }
+/* botlar masanın kenarlarında; yelpaze karşı köşeye bakar (soldaki sağa, sağdaki sola) */
+.pos-l .backs .fan { transform: rotate(135deg); }
+.pos-r .backs .fan { transform: rotate(225deg); }
+.game.mode3d .board { --botw: min(38cqw, 180px); }
+.game.mode3d .board .pos-l, .game.mode3d .board .pos-r { width: var(--botw); }
+.game.mode3d .board .pos-l { left: calc(var(--botw) / 2 + 12px); }
+.game.mode3d .board .pos-r { left: calc(100% - var(--botw) / 2 - 12px); }
+.game.mode3d .board .pos-m { width: min(60cqw, 280px); }
+.game.mode3d .pos-m .seatbox { position: relative; }
+/* alınan eller: dikeyde güney oyuncunun yanında, soldaki/sağdaki botların elinin güneyinde */
+.game.mode3d .pos-l .sp-cards, .game.mode3d .pos-r .sp-cards { flex-direction: column; gap: 12px; }
+.game.mode3d .pos-m .sp-cards { position: absolute; left: 100%; top: 50%; transform: translateY(-50%); margin-left: 8px; }
+/* yatayda: herkesin önünde (güney: üstünde; sol bot: sağında; sağ bot: solunda) */
+@media (orientation: landscape) {
+  .game.mode3d .pos-l .sp-cards, .game.mode3d .pos-r .sp-cards { flex-direction: row; gap: 14px; }
+  .game.mode3d .pos-r .sp-cards { flex-direction: row-reverse; }
+  .game.mode3d .pos-m .sp-cards { left: 50%; top: auto; bottom: 100%; transform: translateX(-50%); margin: 0 0 6px; }
+}
+/* yelpaze döndüğü için ilerleme çubuğundan ve alınan yığından biraz uzak dursun */
+.game.mode3d .pos-l .backs, .game.mode3d .pos-r .backs { margin-top: calc(var(--bh) * 0.4); }
+@media (orientation: portrait) {
+  .game.mode3d .board .pos-m { top: calc(100% - 46px); }
+}
+@media (orientation: landscape) {
+  .game.mode3d .pos-l .sp-cards, .game.mode3d .pos-r .sp-cards { gap: 30px; }
+}
+.game.mode3d .pos-l .seatbox, .game.mode3d .pos-r .seatbox { padding: 6px 4px; }

@@ -547,10 +547,7 @@
           s.kind === 'human' && s.connected === false ? h('span', { class: 'chip warn' }, 'koptu') : null,
           s.reclaiming ? h('span', { class: 'chip' }, 'geri alacak') : null),
         h('div', { class: 'target', title: 'Hedef' }, target)),
-      h('div', { class: 'progress' + (won > target ? ' over' : '') }, h('i', { style: 'width:' + pct + '%' })),
-      h('div', { class: 'meta' },
-        h('span', null, 'Alınan ' + won + '/' + target),
-        h('span', null, 'Puan ' + signed(g.totals[i]))),
+      h('div', { class: 'progress' + (won > target ? ' over' : ''), title: 'Alınan ' + won + '/' + target }, h('i', { style: 'width:' + pct + '%' })),
       h('div', { class: 'sp-cards' }, withBacks ? backs(g.counts[i]) : null, takenEl(won)));
   }
 
@@ -646,7 +643,7 @@
       h('div', { class: 'board' },
         h('div', { class: 'pos-l' }, seatBox(opp1, true)),
         h('div', { class: 'pos-r' }, seatBox(opp2, true)),
-        h('div', { class: 'center' }, centerEl(slots)),
+        h('div', { class: 'center' }, centerEl(slots), kittyEl()),
         h('div', { class: 'pos-m' }, seatBox(me, false)),
         scene3d ? lastBox() : null),
       actionPanel(),
@@ -655,6 +652,16 @@
 
   function pcard(c, cls, onclick) {
     return h('div', { class: 'pcard' + (cls ? ' ' + cls : '') }, cardEl(c, { onclick: onclick }));
+  }
+
+  // yerdeki kapalı kartlar: masanın kuzeyinde (üst orta), el öncesi aşamalarda
+  function kittyEl() {
+    var g = S.game;
+    var fl = g.floor || { count: 0 };
+    if (!fl.count || g.phase === 'play' || g.phase === 'trickEnd' || g.phase === 'handEnd') return null;
+    var stack = h('div', { class: 'fstack', title: 'Yerdeki kapalı kartlar' });
+    for (var k = 0; k < fl.count; k++) stack.appendChild(h('i'));
+    return h('div', { class: 'kitty' }, stack, h('small', null, 'Yer · ' + fl.count));
   }
 
   // masanın ortası: oynarken el (ilk elde 8'linin yerden gösterdiği kartlar da), el öncesinde yer ve istenecek kartlar
@@ -674,13 +681,6 @@
       return trick;
     }
     var wrap = h('div', { class: 'prep' });
-    if (fl.count) {
-      var row = h('div', { class: 'floor' });
-      var stack = h('div', { class: 'fstack', title: 'Yerdeki kapalı kartlar' });
-      for (var k = 0; k < fl.count; k++) stack.appendChild(h('i'));
-      row.appendChild(h('div', { class: 'fgroup' }, stack, h('small', null, 'Yer · ' + fl.count)));
-      wrap.appendChild(row);
-    }
     var l = g.legal;
     if (!(l && l.kind === 'pass')) { var sm = exchangeSummary(); if (sm) wrap.appendChild(sm); }
     if (l && l.kind === 'pass') {

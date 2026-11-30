@@ -91,3 +91,11 @@ Sunucu → istemci: `joined{room,seat,token}`, `update{you,room,game,log}` (her 
 - "Son el" kutusu: masadan bağımsız, son biten elin kartları; atan oyuncunun baş harfi kartın sağ üstünde, eli alan altın çerçeveli.
 - Sesler Web Audio ile (kart atma, el toplama, dağıtma, sıra sende) ve ses açma/kapama düğmesi. Dokunmada uzun basma menüsü kapalı.
 - Kart değişimi animasyonu ve masa ortasındaki yer/iletme paneli şimdilik 2D katmanda.
+
+### 3D masa düzeni revizesi
+- Botlar masanın sol ve sağ kenarına yaslanır; yelpazeleri karşı köşeye bakar (soldaki sağa, sağdaki sola). Ortası boş kalır.
+- Oyuncu alanında yalnızca ad, hedef ve ilerleme çubuğu var (alınan x/y ve puan yazısı yok; ayrıntı çubuğun üzerine gelince `title`'da).
+- Yer (kapalı 4 kart) masanın kuzeyinde (üst orta), eskisinden büyük ve üst üste binmiş; 3D'de sahnede çizilir (`back:floor:i`).
+- Alınan eller: dikeyde güney oyuncunun sağında, botlarda elin güneyinde; yatayda herkesin önünde (güney: üstünde, sol bot: sağında, sağ bot: solunda).
+- Ortaya atılan kartlar oynanış sırasına göre basamaklı üst üste biner (her yeni kart öncekinin sağ-alt kısmını örter, öncekilerin köşe göstergesi görünür).
+- Koz seçim düğmeleri kompakt (46 px satıra sığar), elin üstüne binmez.
