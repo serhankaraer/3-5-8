@@ -347,10 +347,11 @@ table.sheet { table-layout: fixed; font-variant-numeric: tabular-nums; }
 .taken b { text-shadow: none; min-width: 1.4em; padding: 0 5px; border-radius: 999px; background: var(--gold); color: #2b1d00; font-weight: 800; font-size: 0.8rem; line-height: 1.5em; text-align: center; }
 .taken:empty { visibility: hidden; }
 @media (orientation: landscape) {
-  .seat-left .sp-cards, .seat-right .sp-cards { flex-direction: row; gap: calc(var(--bw) * 0.8); }
-  .seat-right .sp-cards { flex-direction: row-reverse; }
-  /* yığın yeri baştan ayrılır: kart alınca eller kenara kaymaz */
-  .seat-left .taken, .seat-right .taken { min-width: calc(var(--bh) + var(--bw) * 0.9 + 8px); justify-content: flex-start; }
+  /* yatay: el + yığın yan yana, sütuna sığar; el iç kenardan boşluk bırakarak masa içinde durur, yığın yeri baştan ayrılı (el kaymaz) */
+  .seat-left .sp-cards, .seat-right .sp-cards { flex-direction: row; gap: 10px; width: 100%; justify-content: flex-start; padding-left: 14px; box-sizing: border-box; }
+  .seat-right .sp-cards { flex-direction: row-reverse; justify-content: flex-start; padding-left: 0; padding-right: 14px; }
+  .seat-left .taken, .seat-right .taken { min-width: calc(var(--bh) + 36px); justify-content: flex-start; }
+  .seat-right .taken { justify-content: flex-end; }
 }
 
 /* ben: el şeridi; yığınım dikeyde elimin üstünde, yatayda sağında */
