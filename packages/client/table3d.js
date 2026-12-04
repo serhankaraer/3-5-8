@@ -168,6 +168,7 @@ export function createTable3D({ onFallback = () => {}, governor = true } = {}) {
   feltCanvas.width = 256; feltCanvas.height = 256; drawFelt(feltCanvas, 7);
   const feltTex = canvasTexture(feltCanvas, { repeat: true });
   const felt = { mesh: null, sig: '', mask: null };
+  const FELT_COLOR = 0x20694b, FELT_EDGE = 0.68; // 2B zemini: #1a5b3d → #0f3a27 (kenarda ~%63)
   const plates = new Map(); // koltuk → { mesh, sig, tex }
 
   function disposeMesh(m) {
@@ -193,8 +194,18 @@ export function createTable3D({ onFallback = () => {}, governor = true } = {}) {
     drawRoundedMask(mask, rad * dpr);
     const alpha = canvasTexture(mask, { srgb: false });
     alpha.channel = 1;
-    const mat = new THREE.MeshLambertMaterial({ color: 0x24805a, map: feltTex, alphaMap: alpha, transparent: true, depthWrite: false });
-    felt.mesh = new THREE.Mesh(gridGeometry(x, y, w, h, 16, 10, { worldUv: true }), mat);
+    // 2B'deki gibi koyu çuha (Rıfkı): merkezden kenara doğru kararan radyal geçiş (CSS radial-gradient ile aynı oran)
+    const geo = gridGeometry(x, y, w, h, 32, 20, { worldUv: true });
+    const uv1 = geo.getAttribute('uv1'), col = new Float32Array(uv1.count * 3);
+    for (let i = 0; i < uv1.count; i++) {
+      const du = (uv1.getX(i) - 0.5) * 2, dv = (uv1.getY(i) - 0.5) * 2;
+      const d = Math.hypot(du, dv) / Math.SQRT2;
+      const m = Math.pow(1 - (1 - FELT_EDGE) * Math.min(1, d / 0.7), 2.2); // sRGB oranı → doğrusal ışık
+      col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = m;
+    }
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    const mat = new THREE.MeshLambertMaterial({ color: FELT_COLOR, map: feltTex, alphaMap: alpha, transparent: true, depthWrite: false, vertexColors: true });
+    felt.mesh = new THREE.Mesh(geo, mat);
     felt.mesh.renderOrder = -3;
     scene.add(felt.mesh);
   }
@@ -383,15 +394,18 @@ function rotationOf(el, stop) {
       out.push({ key: `back:floor:${i}`, role: 'back', seat: 'floor', idx: i, x: r.x + r.w / 2, y: r.y + r.h / 2, w: b.offsetWidth, h: b.offsetHeight, rot: rotationOf(b, game) });
     });
 
-    // Bot elleri: yelpaze; her sırt kendi boyutunda ve toplam dönüşüyle (yelpaze yönü + yelpaze açısı) okunur.
-    for (const box of game.querySelectorAll('.seatbox[data-seat]')) {
-      const seat = Number(box.dataset.seat);
-      const taken = box.querySelector('.taken'), land = taken?.querySelector('.bk');
-      const n = Number(taken?.dataset.tricks) || 0;
+    // Alınan eller (benimki de dahil: el şeridinde durur): sahibi satırın data-seat'inden
+    for (const taken of game.querySelectorAll('.taken[data-seat]')) {
+      const seat = Number(taken.dataset.seat), land = taken.querySelector('.bk');
+      const n = Number(taken.dataset.tricks) || 0;
       if (land && n > 0) {
         const r = rel(land);
         out.push({ key: `stack:${seat}`, role: 'stack', seat, idx: 0, x: r.x + r.w / 2, y: r.y + r.h / 2, w: r.w, h: r.h, count: n });
       }
+    }
+    // Bot elleri: yelpaze; her sırt kendi boyutunda ve toplam dönüşüyle (koltuk yönü + yelpaze açısı) okunur.
+    for (const box of game.querySelectorAll('.seatbox[data-seat]')) {
+      const seat = Number(box.dataset.seat);
       [...box.querySelectorAll('.backs .bk')].forEach((b, i) => {
         const r = rel(b);
         out.push({ key: `back:${seat}:${i}`, role: 'back', seat, idx: i, x: r.x + r.w / 2, y: r.y + r.h / 2, w: b.offsetWidth, h: b.offsetHeight, rot: rotationOf(b, game) });

@@ -36,7 +36,9 @@ class Game {
   drainEvents() { const e = this._ev; this._ev = []; return e; }
 
   startHand() {
-    if (this.handNo > 0) this.dealer = R.nextSeat(this.dealer);
+    // 8'li oyuncu (dağıtıcı) her elde bir ilerler; 4. ve 7. elde fazladan bir kayar. Böylece 1-4-7. ellerde herkes birer kez 8,
+    // 2-5-8. ellerde birer kez 5, 3-6-9. ellerde birer kez 3 hedefli olur.
+    if (this.handNo > 0) this.dealer = (this.handNo % 3 === 0) ? (this.dealer + 2) % 3 : R.nextSeat(this.dealer);
     this.handNo++;
     const deck = C.shuffle(C.makeDeck(), this.rng);
     this.hands = [0, 1, 2].map((i) => C.sortHand(deck.slice(i * HAND_SIZE, (i + 1) * HAND_SIZE)));
@@ -179,7 +181,7 @@ class Game {
 
   _beginPlay() {
     this.phase = 'play';
-    this.turn = R.nextSeat(this.dealer);
+    this.turn = this.dealer; // ilk atışı 8 hedefli oyuncu yapar
   }
 
   _play(seat, a) {

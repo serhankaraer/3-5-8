@@ -92,11 +92,16 @@ Sunucu → istemci: `joined{room,seat,token}`, `update{you,room,game,log}` (her 
 - Sesler Web Audio ile (kart atma, el toplama, dağıtma, sıra sende) ve ses açma/kapama düğmesi. Dokunmada uzun basma menüsü kapalı.
 - Kart değişimi animasyonu ve masa ortasındaki yer/iletme paneli şimdilik 2D katmanda.
 
-### 3D masa düzeni revizesi
-- Botlar masanın sol ve sağ kenarına yaslanır; yelpazeleri karşı köşeye bakar (soldaki sağa, sağdaki sola). Ortası boş kalır.
-- Oyuncu alanında yalnızca ad, hedef ve ilerleme çubuğu var (alınan x/y ve puan yazısı yok; ayrıntı çubuğun üzerine gelince `title`'da).
-- Yer (kapalı 4 kart) masanın kuzeyinde (üst orta), eskisinden büyük ve üst üste binmiş; 3D'de sahnede çizilir (`back:floor:i`).
-- Alınan eller (kapalı yığın + sayı): dikeyde güney oyuncuda elin önünde (üstünde), botlarda elin yanında (iç tarafta); yatayda tersi (güney: yanında, botlar: elin altında).
-- Ortaya atılan kartlar oynanış sırasına göre basamaklı üst üste biner (her yeni kart öncekinin sağ-alt kısmını örter, öncekilerin köşe göstergesi görünür).
-- Koz seçim düğmeleri kompakt (46 px satıra sığar), elin üstüne binmez.
-- "Son el" kutusu her yönde sağ altta; isim yanında yalnızca bot simgesi (yıldız yok).
+### Masa düzeni (Rıfkı ızgarası, 2B ve 3B ortak)
+- Izgara Rıfkı'daki gibi: üstte yer (kapalı 4 kart; yer her zaman ayrılı, "Yer" yazısı yok), solda/sağda botlar, altta ben + elim. Çuha el dahil tüm tahtayı kaplar (3B'de çuha tahta dikdörtgenine çizilir).
+- Sol ve sağ botların yelpazeleri birbirine bakar (`rotate(90deg)` / `rotate(-90deg)`).
+- Çuha ve vinyet Rıfkı ile aynı: `radial-gradient(#1a5b3d → #0f3a27 70%)` + `inset 0 0 40px rgba(0,0,0,.45)`; 3B'de aynı koyulaşma tepe noktası renkleriyle ve `.board::after` vinyetiyle. Oyuncular için koyu zemin ve sıra rengi yok.
+- Kart boyutları Rıfkı değişkenleriyle: `--cw` (el), `--tw` (masa), `--bw` (bot eli ve alınan eller), `--side-w`.
+- Alınan el sayısı çubuğu: ben → elimin önünde yatay; bot → elin önünde (merkeze doğru) dikey.
+- Alınan eller (kapalı yatay kart + sayı rozeti): dikeyde elin altında/önünde, yatayda yanında (Rıfkı `tricks-row`).
+- 2B'de de elim yelpaze (3B ile aynı `--rot`/`--fan-r` kuralları).
+- "Son el" kutusu: dikeyde benim satırımın üstünde sağda, yatayda sağ altta.
+
+### Hedef çizelgesi ve ilk atış
+- İlk kartı masaya 8 hedefli oyuncu atar.
+- 8 hedefli oyuncu (dağıtıcı) her elde bir ilerler, 4. ve 7. elde fazladan bir kayar: 1-4-7. ellerde herkes birer kez 8, 2-5-8. ellerde birer kez 5, 3-6-9. ellerde birer kez 3 hedefli olur (`test/schedule.js`).

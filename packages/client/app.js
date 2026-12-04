@@ -532,28 +532,31 @@
     return h('div', { class: 'logstrip' }, S.log.slice(-4).map(function (e) { return h('div', null, e.text); }));
   }
 
-  function seatBox(i, withBacks) {
+  // pos: 'left' | 'right' (botlar: eli birbirine bakan yelpaze, çubuk elin önünde, dikey) | 'bottom' (ben: çubuk elimin önünde, yatay)
+  function seatBox(i, pos) {
     var g = S.game;
     var s = S.room.seats[i];
     var turnSeat = g.actor;
     var target = g.targets[i];
     var won = g.tricksWon[i];
     var pct = Math.min(100, Math.round((won / target) * 100));
-    return h('div', { class: 'seatbox' + (turnSeat === i ? ' turn' : ''), 'data-seat': i },
+    var bar = h('div', { class: 'progress' + (won > target ? ' over' : ''), title: 'Alınan ' + won + '/' + target }, h('i', { style: '--pct:' + pct + '%' }));
+    var box = h('div', { class: 'seatbox seat-' + pos, 'data-seat': i },
       h('div', { class: 'top' },
         h('div', { class: 'name' }, s.name,
           s.kind === 'bot' || s.botControlled ? h('span', { class: 'botico', title: 'Bilgisayar' }, '🤖') : null,
           turnSeat === i && (s.kind === 'bot' || s.botControlled) && g.phase === 'play' ? h('span', { class: 'think', 'aria-label': 'düşünüyor' }, h('i'), h('i'), h('i')) : null,
           s.kind === 'human' && s.connected === false ? h('span', { class: 'chip warn' }, 'koptu') : null,
           s.reclaiming ? h('span', { class: 'chip' }, 'geri alacak') : null),
-        h('div', { class: 'target', title: 'Hedef' }, target)),
-      h('div', { class: 'progress' + (won > target ? ' over' : ''), title: 'Alınan ' + won + '/' + target }, h('i', { style: 'width:' + pct + '%' })),
-      h('div', { class: 'sp-cards' }, withBacks ? backs(g.counts[i]) : null, takenEl(won)));
+        h('div', { class: 'target', title: 'Hedef' }, target)));
+    if (pos === 'bottom') box.appendChild(bar);
+    else box.appendChild(h('div', { class: 'sp-cards' }, h('div', { class: 'sp-main' }, backs(g.counts[i]), bar), takenEl(won, i)));
+    return box;
   }
 
   // alınan eller: yatay kart (3D'de kalınlığı el sayısı kadar yığın) + yanındaki HTML sayı
-  function takenEl(n) {
-    return h('div', { class: 'taken', 'data-tricks': n, title: 'Alınan eller: ' + n }, n > 0 ? h('span', { class: 'bk land' }) : null, n > 0 ? h('b', null, n) : null);
+  function takenEl(n, seat) {
+    return h('div', { class: 'taken', 'data-seat': seat, 'data-tricks': n, title: 'Alınan eller: ' + n }, n > 0 ? h('span', { class: 'bk land' }) : null, n > 0 ? h('b', null, n) : null);
   }
 
   // Son el kutusu: masadan bağımsız, son biten elin kartları; atan oyuncunun baş harfi kartın sağ üstünde
@@ -641,13 +644,14 @@
           h('button', { class: 'ghost small danger', onclick: function () { if (confirm('Odadan çıkılsın mı?')) send({ t: 'leave' }); } }, 'Çık')),
         h('div', { class: 'note' + (myTurn ? ' mine' : '') }, note || '\u00a0')),
       h('div', { class: 'board' },
-        h('div', { class: 'pos-l' }, seatBox(opp1, true)),
-        h('div', { class: 'pos-r' }, seatBox(opp2, true)),
-        h('div', { class: 'center' }, centerEl(slots), kittyEl()),
-        h('div', { class: 'pos-m' }, seatBox(me, false)),
-        scene3d ? lastBox() : null),
-      actionPanel(),
-      handEl());
+        h('div', { class: 'pos-top' }, kittyEl()),
+        h('div', { class: 'pos-left' }, seatBox(opp1, 'left')),
+        h('div', { class: 'pos-right' }, seatBox(opp2, 'right')),
+        h('div', { class: 'center' }, centerEl(slots)),
+        h('div', { class: 'act-row' }, actionPanel()),
+        h('div', { class: 'pos-bottom' }, seatBox(me, 'bottom')),
+        lastBox(),
+        h('div', { class: 'hand-wrap' }, takenEl(g.tricksWon[me], me), handEl())));
   }
 
   function pcard(c, cls, onclick) {
@@ -658,10 +662,10 @@
   function kittyEl() {
     var g = S.game;
     var fl = g.floor || { count: 0 };
-    if (!fl.count || g.phase === 'play' || g.phase === 'trickEnd' || g.phase === 'handEnd') return null;
+    if (!fl.count || g.phase === 'play' || g.phase === 'trickEnd' || g.phase === 'handEnd') return h('div', { class: 'kitty empty' });
     var stack = h('div', { class: 'fstack', title: 'Yerdeki kapalı kartlar' });
     for (var k = 0; k < fl.count; k++) stack.appendChild(h('i'));
-    return h('div', { class: 'kitty' }, stack, h('small', null, 'Yer · ' + fl.count));
+    return h('div', { class: 'kitty' }, stack);
   }
 
   // masanın ortası: oynarken el (ilk elde 8'linin yerden gösterdiği kartlar da), el öncesinde yer ve istenecek kartlar
