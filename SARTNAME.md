@@ -97,11 +97,13 @@ Sunucu → istemci: `joined{room,seat,token}`, `update{you,room,game,log}` (her 
 - Sol ve sağ botların yelpazeleri birbirine bakar (`rotate(90deg)` / `rotate(-90deg)`).
 - Çuha ve vinyet Rıfkı ile aynı: `radial-gradient(#1a5b3d → #0f3a27 70%)` + `inset 0 0 40px rgba(0,0,0,.45)`; 3B'de aynı koyulaşma tepe noktası renkleriyle ve `.board::after` vinyetiyle. Oyuncular için koyu zemin ve sıra rengi yok.
 - Kart boyutları Rıfkı değişkenleriyle: `--cw` (el), `--tw` (masa), `--bw` (bot eli ve alınan eller), `--side-w`.
-- Alınan el sayısı çubuğu: ben → elimin önünde yatay; bot → elin önünde (merkeze doğru) dikey.
+- İlerleme çubuğu yok; hedef (3/5/8) oyuncu adının yanında sayı olarak gösterilir.
 - Alınan eller (kapalı yatay kart + sayı rozeti): dikeyde elin altında/önünde, yatayda yanında (Rıfkı `tricks-row`).
 - 2B'de de elim yelpaze (3B ile aynı `--rot`/`--fan-r` kuralları).
-- "Son el" kutusu: dikeyde benim satırımın üstünde sağda, yatayda sağ altta.
+- "Son el" kutusu: dikeyde kuzeyde (yer kartlarının durduğu yer; oyun sırasında yer boş), yatayda sağ altta benim yığınımın üstünde (yığınla çakışmaz).
 
 ### Hedef çizelgesi ve ilk atış
+- 1. elde karo 7 kimdeyse o 8 hedefli olur (karo 7 yerdeyse yeniden dağıtılır); saat yönünde sonraki 5, ondan sonraki 3. Sonraki ellerde 8 olan 3, 5 olan 8, 3 olan 5 olur.
 - İlk kartı masaya 8 hedefli oyuncu atar.
+- Af (kimse kimseden kart istemez): 1., 4. ve 7. eller.
 - 8 hedefli oyuncu (dağıtıcı) her elde bir ilerler, 4. ve 7. elde fazladan bir kayar: 1-4-7. ellerde herkes birer kez 8, 2-5-8. ellerde birer kez 5, 3-6-9. ellerde birer kez 3 hedefli olur (`test/schedule.js`).

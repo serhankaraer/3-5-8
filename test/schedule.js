@@ -32,4 +32,15 @@ for (let first = 0; first < 3; first++) {
   assert.strictEqual(g.turn, g.dealer, 'ilk atışı 8 hedefli oyuncu yapmalı');
   assert.strictEqual(R.targetFor(g.turn, g.dealer), 8);
 }
+// 1. elde karo 7 kimdeyse o 8 hedefli; sırayla saat yönünde 5 ve 3
+for (let i = 0; i < 200; i++) {
+  const g = new Game();
+  const holder = g.hands.findIndex((h) => h.includes('D7'));
+  assert.ok(holder >= 0, 'karo 7 yerde kalmamalı');
+  assert.strictEqual(g.dealer, holder);
+  assert.strictEqual(g.targets[holder], 8);
+  assert.strictEqual(g.targets[R.nextSeat(holder)], 5);
+  assert.strictEqual(g.targets[R.nextSeat(R.nextSeat(holder))], 3);
+  assert.strictEqual(g.turn, holder);
+}
 console.log('Hedef çizelgesi ve ilk atış testleri OK');

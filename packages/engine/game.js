@@ -23,7 +23,8 @@ class Game {
     this.rng = opts.rng || Math.random;
     this.totalHands = opts.totalHands || 9;
     this.handNo = 0;
-    this.dealer = opts.firstDealer != null ? opts.firstDealer : Math.floor(this.rng() * 3);
+    this.fixedFirstDealer = opts.firstDealer != null; // testler için: 1. elin 8'lisini elle belirler
+    this.dealer = this.fixedFirstDealer ? opts.firstDealer : 0;
     this.results = [];
     this.totals = [0, 0, 0];
     this.prevDiffs = null;
@@ -40,9 +41,18 @@ class Game {
     // 2-5-8. ellerde birer kez 5, 3-6-9. ellerde birer kez 3 hedefli olur.
     if (this.handNo > 0) this.dealer = (this.handNo % 3 === 0) ? (this.dealer + 2) % 3 : R.nextSeat(this.dealer);
     this.handNo++;
-    const deck = C.shuffle(C.makeDeck(), this.rng);
-    this.hands = [0, 1, 2].map((i) => C.sortHand(deck.slice(i * HAND_SIZE, (i + 1) * HAND_SIZE)));
+    let deck, rawHands;
+    for (;;) {
+      deck = C.shuffle(C.makeDeck(), this.rng);
+      rawHands = [0, 1, 2].map((i) => deck.slice(i * HAND_SIZE, (i + 1) * HAND_SIZE));
+      if (this.handNo > 1 || this.fixedFirstDealer) break;
+      // 1. elde karo 7 kimdeyse o 8 hedefli olur (karo 7 yerdeyse yeniden dağıtılır); sonrası saat yönünde 5 ve 3
+      const holder = rawHands.findIndex((h) => h.includes('D7'));
+      if (holder >= 0) { this.dealer = holder; break; }
+    }
+    this.hands = rawHands.map((h) => C.sortHand(h));
     this.kitty = deck.slice(3 * HAND_SIZE);
+    this.targets = [0, 1, 2].map((s) => R.targetFor(s, this.dealer));
     this.floorReveals = []; // 8'li yeri alınca masada herkese gösterilen kartlar (hile yok kanıtı)
     this.exchangeRecs = []; // tamamlanan kart değişimleri (görünüm kişiye göre süzülür)
     this.kittyTaken = []; // 8'linin yerden aldığı kartlar

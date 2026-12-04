@@ -539,8 +539,6 @@
     var turnSeat = g.actor;
     var target = g.targets[i];
     var won = g.tricksWon[i];
-    var pct = Math.min(100, Math.round((won / target) * 100));
-    var bar = h('div', { class: 'progress' + (won > target ? ' over' : ''), title: 'Alınan ' + won + '/' + target }, h('i', { style: '--pct:' + pct + '%' }));
     var box = h('div', { class: 'seatbox seat-' + pos, 'data-seat': i },
       h('div', { class: 'top' },
         h('div', { class: 'name' }, s.name,
@@ -549,8 +547,7 @@
           s.kind === 'human' && s.connected === false ? h('span', { class: 'chip warn' }, 'koptu') : null,
           s.reclaiming ? h('span', { class: 'chip' }, 'geri alacak') : null),
         h('div', { class: 'target', title: 'Hedef' }, target)));
-    if (pos === 'bottom') box.appendChild(bar);
-    else box.appendChild(h('div', { class: 'sp-cards' }, h('div', { class: 'sp-main' }, backs(g.counts[i]), bar), takenEl(won, i)));
+    if (pos !== 'bottom') box.appendChild(h('div', { class: 'sp-cards' }, h('div', { class: 'sp-main' }, backs(g.counts[i])), takenEl(won, i)));
     return box;
   }
 

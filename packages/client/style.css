@@ -62,9 +62,6 @@ h1, h2, h3 { margin: 0 0 8px; }
 .seatbox .top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
 .seatbox .name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .target { font-size: 22px; font-weight: 800; color: var(--gold); line-height: 1; }
-.progress { height: 6px; background: rgba(255, 255, 255, 0.14); border-radius: 3px; margin: 6px 0 4px; overflow: hidden; }
-.progress > i { display: block; height: 100%; background: #5fd08a; }
-.progress.over > i { background: var(--gold); }
 .seatbox .meta { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
 
 
@@ -331,13 +328,6 @@ table.sheet { table-layout: fixed; font-variant-numeric: tabular-nums; }
   background: repeating-linear-gradient(45deg, #24608f 0 4px, #1a4a70 4px 8px); border: 2px solid #e9edf2; box-shadow: 1px 0 3px rgba(0, 0, 0, 0.5);
   transform-origin: 50% calc(100% + var(--bw) * 3.6); transform: rotate(var(--rot, 0deg)); }
 
-/* alınan el sayısı çubuğu: bot için elin önünde dikey, ben için elimin önünde yatay */
-.progress { height: 6px; background: rgba(255, 255, 255, 0.14); border-radius: 3px; margin: 0; overflow: hidden; }
-.progress > i { display: block; height: 100%; width: var(--pct, 0%); background: #5fd08a; }
-.progress.over > i { background: var(--gold); }
-.seat-left .progress, .seat-right .progress { width: 7px; height: calc(var(--bw) * 5.6); display: flex; align-items: flex-end; }
-.seat-left .progress > i, .seat-right .progress > i { width: 100%; height: var(--pct, 0%); }
-.seat-bottom .progress { width: calc(var(--cw) * 5.4); max-width: 100%; margin-top: 2px; }
 
 /* alınan eller (kapalı, yatay kart + sayı): Rıfkı gibi; dikeyde elin altında / önünde, yatayda yanında */
 .taken { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: calc(var(--bw) + 2px); }
@@ -388,7 +378,6 @@ table.sheet { table-layout: fixed; font-variant-numeric: tabular-nums; }
 .hand .card.sel, .hand .card.sel:hover { --lift: 26px; background: #fff1c2; border-color: var(--gold); box-shadow: 0 -3px 9px rgba(242, 193, 78, 0.7); }
 
 /* Son el: sağ altta */
-.lastbox { position: absolute; left: auto; right: 12px; top: auto; bottom: 10px; transform: none; z-index: 3; }
 
 /* ---------- 3D: kartlar canvas'ta; HTML kartlar görünmez ama tıklanabilir. Çuha + vinyet Rıfkı ile aynı ---------- */
 .game.mode3d .topbar { position: relative; z-index: 4; }
@@ -405,7 +394,8 @@ table.sheet { table-layout: fixed; font-variant-numeric: tabular-nums; }
 .seatbox .top { font-size: 0.86rem; }
 .seatbox .name { flex: 0 1 auto; min-width: 0; }
 .target { font-size: 1.05rem; }
-/* Son el: dikeyde benim satırımın (ad + çubuk) üstünde sağda; yatayda sağ alt köşede */
-@media (orientation: portrait) {
-  .lastbox { bottom: calc(var(--ch) * 1.52 + 14px + var(--cw) * 0.75 + 94px); }
+/* Son el: dikeyde kuzeyde (yer kartlarının durduğu yerde; oyun sırasında yer boştur); yatayda sağ altta, benim yığınımın üstünde */
+.lastbox { position: absolute; left: 50%; right: auto; top: 8px; bottom: auto; transform: translateX(-50%); z-index: 3; }
+@media (orientation: landscape) {
+  .lastbox { left: auto; right: 12px; top: auto; bottom: calc(var(--bw) + 30px); transform: none; }
 }
