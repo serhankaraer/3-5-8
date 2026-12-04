@@ -224,7 +224,8 @@ table.sheet { table-layout: fixed; font-variant-numeric: tabular-nums; }
 .xsum b { color: var(--gold); }
 
 /* elde yeni gelen kart: yeşil nokta */
-.hand .card.new::before, .hand .card.newr::before { content: ''; position: absolute; left: 4px; bottom: 5px; width: 9px; height: 9px; border-radius: 50%; background: #a24bff; box-shadow: 0 0 6px #a24bff; z-index: 2; }
+.hand .card.new::before, .hand .card.newr::before, .hand .card.newk::before { content: ''; position: absolute; left: 4px; bottom: 5px; width: 9px; height: 9px; border-radius: 50%; background: #a24bff; box-shadow: 0 0 6px #a24bff; z-index: 2; }
+.hand .card.newk::before { background: #0b7a3b; box-shadow: 0 0 6px #0b7a3b; }
 .xlegend { color: var(--muted); margin-top: 2px; }
 .xlegend .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #a24bff; box-shadow: 0 0 6px #a24bff; vertical-align: middle; }
 .xlegend { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 0.7rem; }

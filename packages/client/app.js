@@ -355,7 +355,7 @@
   }
 
   // elde yeni gelen kartlar: değişimde alınanlar ve 8'linin yerden aldıkları (ilk karta kadar işaretli)
-  // yeni gelen kartlar (1. tur tamamlanana kadar): 'g' yeşil = kart isterken gelenler (ve yerden alınanlar), 'r' kırmızı = kart verirken sana gelenler
+  // yeni gelen kartlar (1. tur tamamlanana kadar): 'g'/'r' mor = kart değişiminde gelenler, 'k' koyu yeşil = yerden gelenler
   function newCards() {
     var g = S.game, me = S.you, set = {};
     if (g.trickNo > 1 || g.phase === 'handEnd' || g.phase === 'gameEnd') return set;
@@ -363,7 +363,7 @@
       if (r.asker === me && r.returned) r.returned.forEach(function (c) { if (r.passed.indexOf(c) < 0) set[c] = 'g'; });
       if (r.giver === me && r.passed) r.passed.forEach(function (c) { if (r.returned.indexOf(c) < 0) set[c] = 'r'; });
     });
-    (g.gotKitty || []).forEach(function (c) { set[c] = 'g'; });
+    (g.gotKitty || []).forEach(function (c) { set[c] = 'k'; });
     return set;
   }
 
@@ -751,7 +751,7 @@
         else if (kind === 'play') can = legal.cards.indexOf(c) >= 0;
         var owner = kind === 'pass' ? passOwner(c) : -1;
         var sel = kind === 'pass' ? owner >= 0 : S.selected.indexOf(c) >= 0;
-        var cls = (can ? 'can ' : '') + (kind === 'play' && !can ? 'dim ' : '') + (sel ? 'sel' : '') + (owner >= 0 ? ' g' + owner : '') + (fresh[c] === 'r' ? ' newr' : (fresh[c] ? ' new' : ''));
+        var cls = (can ? 'can ' : '') + (kind === 'play' && !can ? 'dim ' : '') + (sel ? 'sel' : '') + (owner >= 0 ? ' g' + owner : '') + (fresh[c] === 'k' ? ' newk' : (fresh[c] ? ' new' : ''));
         var el = cardEl(c, { cls: cls.trim(), onclick: can ? function () { onHandClick(c); } : null });
         el.style.setProperty('--rot', angles[ai++] + 'deg');
         if (owner >= 0 && legal.givers.length > 1) el.setAttribute('data-to', nm(legal.givers[owner].seat).charAt(0).toUpperCase());
