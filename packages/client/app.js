@@ -355,34 +355,54 @@
   }
 
   // elde yeni gelen kartlar: değişimde alınanlar ve 8'linin yerden aldıkları (ilk karta kadar işaretli)
+  // yeni gelen kartlar (1. tur tamamlanana kadar): 'g' yeşil = kart isterken gelenler (ve yerden alınanlar), 'r' kırmızı = kart verirken sana gelenler
   function newCards() {
     var g = S.game, me = S.you, set = {};
-    if (g.hand.length < 16) return set;
+    if (g.trickNo > 1 || g.phase === 'handEnd' || g.phase === 'gameEnd') return set;
     ((g.exchange && g.exchange.records) || []).forEach(function (r) {
-      if (r.asker === me && r.returned) r.returned.forEach(function (c) { if (r.passed.indexOf(c) < 0) set[c] = 1; });
-      if (r.giver === me && r.passed) r.passed.forEach(function (c) { if (r.returned.indexOf(c) < 0) set[c] = 1; });
+      if (r.asker === me && r.returned) r.returned.forEach(function (c) { if (r.passed.indexOf(c) < 0) set[c] = 'g'; });
+      if (r.giver === me && r.passed) r.passed.forEach(function (c) { if (r.returned.indexOf(c) < 0) set[c] = 'r'; });
     });
-    (g.gotKitty || []).forEach(function (c) { set[c] = 1; });
+    (g.gotKitty || []).forEach(function (c) { set[c] = 'g'; });
     return set;
   }
 
-  // kart değişimi özeti: kim kimden ne istedi, ne verdi, ne aldı
+  // kart değişimi menüsü: kendi değişimlerim kart yüzleriyle (verdiğin / hangi oyuncudan gelen), başkalarınınki tek satır
+  function xcards(list, dot) {
+    var w = h('span', { class: 'xcards' });
+    list.forEach(function (c) { w.appendChild(pcard(c, dot ? 'd' + dot : '')); });
+    return w;
+  }
   function exchangeSummary() {
-    var g = S.game;
+    var g = S.game, me = S.you;
     var recs = (g.exchange && g.exchange.records) || [];
     if (!recs.length) return null;
-    var box = h('div', { class: 'xsum' });
+    var box = h('div', { class: 'xsum xmenu' }, h('div', { class: 'xtitle' }, 'Kart değişimi'));
+    var hasG = false, hasR = false;
     recs.forEach(function (r) {
-      var line = h('div', { class: 'xline' });
-      if (r.passed) {
-        line.appendChild(h('b', null, nm(r.asker) + ' → ' + nm(r.giver)));
-        line.appendChild(h('span', null, ' verdi ' + cardsTxt(r.passed) + ', aldı ' + cardsTxt(r.returned)));
+      if (r.passed && r.asker === me) { // ben istedim: kartlarımı verdim, karşılığında yenisini aldım
+        hasG = true;
+        box.appendChild(h('div', { class: 'xrow' },
+          h('div', { class: 'xcol' }, h('small', null, ek(nm(r.giver), 'dat') + ' verdiğin'), xcards(r.passed)),
+          h('span', { class: 'xarrow' }, '⇅'),
+          h('div', { class: 'xcol' }, h('small', null, ek(nm(r.giver), 'abl') + ' gelen'), xcards(r.returned, 'g'))));
+      } else if (r.passed && r.giver === me) { // bana ihtiyaç duyuldu: kartlarımı verdim, istek sahibinin kartları geldi
+        hasR = true;
+        box.appendChild(h('div', { class: 'xrow' },
+          h('div', { class: 'xcol' }, h('small', null, ek(nm(r.asker), 'dat') + ' verdiğin'), xcards(r.returned)),
+          h('span', { class: 'xarrow' }, '⇅'),
+          h('div', { class: 'xcol' }, h('small', null, ek(nm(r.asker), 'abl') + ' gelen'), xcards(r.passed, 'r'))));
       } else {
-        line.appendChild(h('span', null, nm(r.asker) + ' ile ' + nm(r.giver) + ': ' + r.n + ' kart değişti'));
+        box.appendChild(h('div', { class: 'xline' }, h('span', null, nm(r.asker) + ' ile ' + nm(r.giver) + ': ' + r.n + ' kart değişti')));
       }
-      box.appendChild(line);
     });
-    if (Object.keys(newCards()).length) box.appendChild(h('div', { class: 'xlegend' }, h('i', { class: 'dot' }), ' elindeki yeni gelen kartlar'));
+    if (hasG || hasR) {
+      var lg = h('div', { class: 'xlegend' });
+      if (hasG) lg.appendChild(h('span', null, h('i', { class: 'dot' }), ' istediğin karşılığı gelen'));
+      if (hasR) lg.appendChild(h('span', null, h('i', { class: 'dot r' }), ' verirken sana gelen'));
+      box.appendChild(lg);
+      box.appendChild(h('div', { class: 'xlegend' }, 'Noktalar ilk tur bitene kadar elindeki kartlarda da görünür'));
+    }
     return box;
   }
 
@@ -735,7 +755,7 @@
         else if (kind === 'play') can = legal.cards.indexOf(c) >= 0;
         var owner = kind === 'pass' ? passOwner(c) : -1;
         var sel = kind === 'pass' ? owner >= 0 : S.selected.indexOf(c) >= 0;
-        var cls = (can ? 'can ' : '') + (kind === 'play' && !can ? 'dim ' : '') + (sel ? 'sel' : '') + (owner >= 0 ? ' g' + owner : '') + (fresh[c] ? ' new' : '');
+        var cls = (can ? 'can ' : '') + (kind === 'play' && !can ? 'dim ' : '') + (sel ? 'sel' : '') + (owner >= 0 ? ' g' + owner : '') + (fresh[c] === 'r' ? ' newr' : (fresh[c] ? ' new' : ''));
         var el = cardEl(c, { cls: cls.trim(), onclick: can ? function () { onHandClick(c); } : null });
         el.style.setProperty('--rot', angles[ai++] + 'deg');
         if (owner >= 0 && legal.givers.length > 1) el.setAttribute('data-to', nm(legal.givers[owner].seat).charAt(0).toUpperCase());

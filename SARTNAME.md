@@ -98,7 +98,7 @@ Sunucu → istemci: `joined{room,seat,token}`, `update{you,room,game,log}` (her 
 - Çuha ve vinyet Rıfkı ile aynı: `radial-gradient(#1a5b3d → #0f3a27 70%)` + `inset 0 0 40px rgba(0,0,0,.45)`; 3B'de aynı koyulaşma tepe noktası renkleriyle ve `.board::after` vinyetiyle. Oyuncular için koyu zemin ve sıra rengi yok.
 - Kart boyutları Rıfkı değişkenleriyle: `--cw` (el), `--tw` (masa), `--bw` (bot eli ve alınan eller), `--side-w`.
 - İlerleme çubuğu yok; hedef (3/5/8) oyuncu adının yanında sayı olarak gösterilir.
-- Alınan eller (kapalı yatay kart + sayı rozeti): dikeyde elin altında/önünde, yatayda yanında (Rıfkı `tricks-row`).
+- Alınan eller (kapalı yatay kart + sağında sayı rozeti): her koltukta ve her ekranda Rıfkı `tricks-row` gibi; dikeyde elin altında/önünde, yatayda yanında. 3B'de el şeridi canvas'ın üstünde olduğu için güneydeki sayı da görünür.
 - 2B'de de elim yelpaze (3B ile aynı `--rot`/`--fan-r` kuralları).
 - "Son el" kutusu: dikeyde kuzeyde (yer kartlarının durduğu yer; oyun sırasında yer boş), yatayda sağ altta benim yığınımın üstünde (yığınla çakışmaz).
 
@@ -107,3 +107,7 @@ Sunucu → istemci: `joined{room,seat,token}`, `update{you,room,game,log}` (her 
 - İlk kartı masaya 8 hedefli oyuncu atar.
 - Oyun 12 el; 4 elde bir af (1., 5., 9. eller: kimse kimseden kart istemez).
 - 8 hedefli oyuncu (dağıtıcı) her elde saat yönünde bir ilerler: 8 olan 3, 5 olan 8, 3 olan 5 olur. Böylece af elleri (1-5-9) ve izleyen ellerin her grubunda (2-6-10, 3-7-11, 4-8-12) herkes birer kez 8, 5 ve 3 hedefli olur; toplamda herkes her hedefi 4'er kez oynar (`test/schedule.js`).
+
+### Kart değişimi menüsü ve noktalar
+- Kendi değişimlerim (istediğimde de, verdiğimde de) masa ortasında kart yüzleriyle menüde görünür: kime verdiğim kartlar ve kimden hangi kartların geldiği.
+- Yeni gelen kartlarda küçük nokta: yeşil = kart isterken gelenler (ve yerden alınanlar), kırmızı = kart verirken sana gelenler. Noktalar ilk tur (el) tamamlanana kadar elindeki kartlarda kalır; 3B'de de görünür.

@@ -224,9 +224,22 @@ table.sheet { table-layout: fixed; font-variant-numeric: tabular-nums; }
 .xsum b { color: var(--gold); }
 
 /* elde yeni gelen kart: yeşil nokta */
-.hand .card.new::before { content: ''; position: absolute; left: 4px; bottom: 5px; width: 9px; height: 9px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 6px #3ddc84; z-index: 2; }
+.hand .card.new::before, .hand .card.newr::before { content: ''; position: absolute; left: 4px; bottom: 5px; width: 9px; height: 9px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 6px #3ddc84; z-index: 2; }
+.hand .card.newr::before { background: #ff4b4b; box-shadow: 0 0 6px #ff4b4b; }
 .xlegend { color: var(--muted); margin-top: 2px; }
 .xlegend .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 6px #3ddc84; vertical-align: middle; }
+.xlegend .dot.r { background: #ff4b4b; box-shadow: 0 0 6px #ff4b4b; }
+.xlegend { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 0.7rem; }
+/* kart değişimi menüsü */
+.xmenu { gap: 6px; padding: 8px 10px; }
+.xtitle { font-weight: 800; color: var(--gold); font-size: 0.85rem; text-align: center; }
+.xrow { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.xcol { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.xcol small { color: var(--muted); font-size: 0.68rem; white-space: nowrap; }
+.xcards { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
+.xarrow { color: var(--muted); font-size: 1.1rem; }
+.pcard.dg::after, .pcard.dr::after { content: ''; position: absolute; left: 3px; bottom: 3px; width: 9px; height: 9px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 6px #3ddc84; }
+.pcard.dr::after { background: #ff4b4b; box-shadow: 0 0 6px #ff4b4b; }
 #fx .fxbanner.mine { background: var(--gold); color: #2b1d00; border-color: transparent; }
 
 /* bot arketibi (lobi) */
@@ -336,7 +349,6 @@ table.sheet { table-layout: fixed; font-variant-numeric: tabular-nums; }
 @media (orientation: landscape) {
   .seat-left .sp-cards, .seat-right .sp-cards { flex-direction: row; gap: calc(var(--bw) * 0.8); }
   .seat-right .sp-cards { flex-direction: row-reverse; }
-  .seat-left .taken, .seat-right .taken { flex-direction: column; }
 }
 
 /* ben: el şeridi; yığınım dikeyde elimin üstünde, yatayda sağında */
@@ -386,8 +398,9 @@ table.sheet { table-layout: fixed; font-variant-numeric: tabular-nums; }
 .game.mode3d .seatbox, .game.mode3d .act-row, .game.mode3d .center .prep, .game.mode3d .center .giverpanel { position: relative; z-index: 3; }
 .game.mode3d .slot .card, .game.mode3d .backs .bk, .game.mode3d .taken .bk, .game.mode3d .kitty .fstack i { opacity: 0; box-shadow: none; filter: none; }
 .game.mode3d .slot.win .card { box-shadow: none; }
-.game.mode3d .hand .card, .game.mode3d .hand.act-play .card.can, .game.mode3d .hand .card.sel { transition: none; opacity: 0; box-shadow: none; }
-.game.mode3d .hand-wrap { position: relative; z-index: 1; }
+.game.mode3d .hand .card, .game.mode3d .hand.act-play .card.can, .game.mode3d .hand .card.sel, .game.mode3d .hand .card.sel:hover { transition: none; background: transparent; border-color: transparent; box-shadow: none; filter: none; overflow: visible; }
+.game.mode3d .hand .card > * { visibility: hidden; }
+.game.mode3d .hand-wrap { position: relative; z-index: 3; }
 @media (max-height: 520px) {
   :root { --mw: clamp(16px, 4.2dvh, 24px); --bw: clamp(22px, 6.4dvh, 34px); --tw: clamp(30px, 8.4dvh, 42px); }
 }
