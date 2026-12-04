@@ -397,11 +397,7 @@
       }
     });
     if (hasG || hasR) {
-      var lg = h('div', { class: 'xlegend' });
-      if (hasG) lg.appendChild(h('span', null, h('i', { class: 'dot' }), ' istediğin karşılığı gelen'));
-      if (hasR) lg.appendChild(h('span', null, h('i', { class: 'dot r' }), ' verirken sana gelen'));
-      box.appendChild(lg);
-      box.appendChild(h('div', { class: 'xlegend' }, 'Noktalar ilk tur bitene kadar elindeki kartlarda da görünür'));
+      box.appendChild(h('div', { class: 'xlegend' }, h('span', null, h('i', { class: 'dot' }), ' değişimde gelen kartlar (ilk tur bitene kadar elinde de işaretli)')));
     }
     return box;
   }

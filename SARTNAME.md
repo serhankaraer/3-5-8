@@ -110,4 +110,4 @@ Sunucu → istemci: `joined{room,seat,token}`, `update{you,room,game,log}` (her 
 
 ### Kart değişimi menüsü ve noktalar
 - Kendi değişimlerim (istediğimde de, verdiğimde de) masa ortasında kart yüzleriyle menüde görünür: kime verdiğim kartlar ve kimden hangi kartların geldiği.
-- Yeni gelen kartlarda küçük nokta: yeşil = kart isterken gelenler (ve yerden alınanlar), kırmızı = kart verirken sana gelenler. Noktalar ilk tur (el) tamamlanana kadar elindeki kartlarda kalır; 3B'de de görünür.
+- Yeni gelen kartlarda (değişimden ve yerden) küçük mor nokta. Noktalar ilk tur (el) tamamlanana kadar elindeki kartlarda kalır; 3B'de de görünür.

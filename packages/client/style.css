@@ -224,11 +224,9 @@ table.sheet { table-layout: fixed; font-variant-numeric: tabular-nums; }
 .xsum b { color: var(--gold); }
 
 /* elde yeni gelen kart: yeşil nokta */
-.hand .card.new::before, .hand .card.newr::before { content: ''; position: absolute; left: 4px; bottom: 5px; width: 9px; height: 9px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 6px #3ddc84; z-index: 2; }
-.hand .card.newr::before { background: #ff4b4b; box-shadow: 0 0 6px #ff4b4b; }
+.hand .card.new::before, .hand .card.newr::before { content: ''; position: absolute; left: 4px; bottom: 5px; width: 9px; height: 9px; border-radius: 50%; background: #a24bff; box-shadow: 0 0 6px #a24bff; z-index: 2; }
 .xlegend { color: var(--muted); margin-top: 2px; }
-.xlegend .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 6px #3ddc84; vertical-align: middle; }
-.xlegend .dot.r { background: #ff4b4b; box-shadow: 0 0 6px #ff4b4b; }
+.xlegend .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #a24bff; box-shadow: 0 0 6px #a24bff; vertical-align: middle; }
 .xlegend { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 0.7rem; }
 /* kart değişimi menüsü */
 .xmenu { gap: 6px; padding: 8px 10px; }
@@ -238,8 +236,8 @@ table.sheet { table-layout: fixed; font-variant-numeric: tabular-nums; }
 .xcol small { color: var(--muted); font-size: 0.68rem; white-space: nowrap; }
 .xcards { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
 .xarrow { color: var(--muted); font-size: 1.1rem; }
-.pcard.dg::after, .pcard.dr::after { content: ''; position: absolute; left: 3px; bottom: 3px; width: 9px; height: 9px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 6px #3ddc84; }
-.pcard.dr::after { background: #ff4b4b; box-shadow: 0 0 6px #ff4b4b; }
+.pcard.dg::after, .pcard.dr::after { content: ''; position: absolute; left: 3px; bottom: 3px; width: 9px; height: 9px; border-radius: 50%; background: #a24bff; box-shadow: 0 0 6px #a24bff; }
+
 #fx .fxbanner.mine { background: var(--gold); color: #2b1d00; border-color: transparent; }
 
 /* bot arketibi (lobi) */
@@ -344,7 +342,7 @@ table.sheet { table-layout: fixed; font-variant-numeric: tabular-nums; }
 
 /* alınan eller (kapalı, yatay kart + sayı): Rıfkı gibi; dikeyde elin altında / önünde, yatayda yanında */
 .taken { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: calc(var(--bw) + 2px); }
-.taken b { min-width: 1.4em; padding: 0 5px; border-radius: 999px; background: var(--gold); color: #2b1d00; font-weight: 800; font-size: 0.8rem; line-height: 1.5em; text-align: center; }
+.taken b { text-shadow: none; min-width: 1.4em; padding: 0 5px; border-radius: 999px; background: var(--gold); color: #2b1d00; font-weight: 800; font-size: 0.8rem; line-height: 1.5em; text-align: center; }
 .taken:empty { visibility: hidden; }
 @media (orientation: landscape) {
   .seat-left .sp-cards, .seat-right .sp-cards { flex-direction: row; gap: calc(var(--bw) * 0.8); }
