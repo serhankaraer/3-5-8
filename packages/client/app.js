@@ -457,7 +457,7 @@
     return h('div', { class: 'wrap' },
       h('main', { class: 'center-card' },
         h('h1', null, '3-5-8'),
-        h('p', { class: 'muted tc' }, '3 kişilik, 9 elli klasik 3-5-8'),
+        h('p', { class: 'muted tc' }, '3 kişilik, 12 elli klasik 3-5-8'),
         h('label', { for: 'name' }, 'Takma adınız'), nameIn,
         S.loginError ? h('div', { class: 'banner', style: 'margin-top:12px' }, S.loginError) : null,
         h('button', { class: 'primary full', onclick: function () { var f = vals(); if (!f.name) return toast('Takma adını yaz'); send({ t: 'create', name: f.name }); } }, 'Oda kur'),
@@ -821,13 +821,14 @@
     return h('div', { class: 'overlay' }, h('div', { class: 'modal' + (extra ? ' ' + extra : '') }, children));
   }
 
-  // Puan cetveli: Rıfkı'nın kâğıt cetveli gibi; 9 el, 3'erli bloklar, hücre = fark + alınan/hedef, 8'li oyuncunun hücresi altın zeminli
+  // Puan cetveli: Rıfkı'nın kâğıt cetveli gibi; 12 el, 4'erli bloklar (her blok bir af ile başlar), hücre = fark + alınan/hedef, 8'li oyuncunun hücresi altın zeminli
   function scoreTable(results, totals) {
     var cls = function (v) { return v > 0 ? 'pos' : (v < 0 ? 'neg' : 'zero'); };
     var rows = [];
-    for (var i = 0; i < 9; i++) {
+    var total = S.game ? S.game.totalHands : 12;
+    for (var i = 0; i < total; i++) {
       var r = results[i];
-      if (i > 0 && i % 3 === 0) rows.push(h('tr', { class: 'gap' }, h('td', { colspan: 4 })));
+      if (i > 0 && i % 4 === 0) rows.push(h('tr', { class: 'gap' }, h('td', { colspan: 4 })));
       rows.push(h('tr', null, h('th', { class: 'label' }, 'El ' + (i + 1)),
         [0, 1, 2].map(function (s) {
           if (!r) return h('td', { class: 'cell empty' });

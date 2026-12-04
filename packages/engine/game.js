@@ -21,7 +21,7 @@ const DISCARD_COUNT = 4;
 class Game {
   constructor(opts = {}) {
     this.rng = opts.rng || Math.random;
-    this.totalHands = opts.totalHands || 9;
+    this.totalHands = opts.totalHands || 12;
     this.handNo = 0;
     this.fixedFirstDealer = opts.firstDealer != null; // testler için: 1. elin 8'lisini elle belirler
     this.dealer = this.fixedFirstDealer ? opts.firstDealer : 0;
@@ -37,9 +37,9 @@ class Game {
   drainEvents() { const e = this._ev; this._ev = []; return e; }
 
   startHand() {
-    // 8'li oyuncu (dağıtıcı) her elde bir ilerler; 4. ve 7. elde fazladan bir kayar. Böylece 1-4-7. ellerde herkes birer kez 8,
-    // 2-5-8. ellerde birer kez 5, 3-6-9. ellerde birer kez 3 hedefli olur.
-    if (this.handNo > 0) this.dealer = (this.handNo % 3 === 0) ? (this.dealer + 2) % 3 : R.nextSeat(this.dealer);
+    // 8'li oyuncu (dağıtıcı) her elde saat yönünde bir ilerler: 8 olan 3, 5 olan 8, 3 olan 5 olur. 12 el, 4 elde bir af:
+    // af elleri (1., 5., 9.) ve onların izleyen elleri (2-6-10, 3-7-11, 4-8-12) üçer elde herkese birer kez 8, 5 ve 3 verir.
+    if (this.handNo > 0) this.dealer = R.nextSeat(this.dealer);
     this.handNo++;
     let deck, rawHands;
     for (;;) {
@@ -67,8 +67,8 @@ class Game {
     this.lastTrick = null;
     this.history = [];
     this.trickNo = 1;
-    // af: 1., 4. ve 7. elde kimse kart alıp vermez (hedef döngüsünün ilk eli)
-    const amnesty = this.handNo % 3 === 1;
+    // af: 1., 5. ve 9. elde kimse kart alıp vermez (4 elde bir)
+    const amnesty = this.handNo % 4 === 1;
     this.exchange = { steps: this.prevDiffs && !amnesty ? R.exchangePlan(this.prevDiffs, this.dealer) : [], idx: 0 };
     this.phase = this.exchange.steps.length ? 'exchange' : 'trump';
     this.turn = this.dealer;

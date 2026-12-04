@@ -254,10 +254,10 @@ class Bot {
     let myTarget = targets[me];
     if (this.rng() < (1 - T.score / 100) * 0.5) myTarget = [3, 5, 8][Math.floor(this.rng() * 3)];
     const wScore = (0.8 * T.score) / 100; // öndeki rakibin el almasını engelleme
-    // Kart değişimi değeri: bu elin farkı bir sonraki elin başında kart alıp vermeyi belirler (3., 6. el ve son elden sonra değişim yok:
-    // sonraki 4. ve 7. el af). Skor farkındalığı yüksek bot bu değeri bilir ve hesaba katar; risk yönetimi altında kalmanın ek cezasını,
+    // Kart değişimi değeri: bu elin farkı bir sonraki elin başında kart alıp vermeyi belirler (4., 8. el ve son elden sonra değişim yok:
+    // sonraki 5. ve 9. el af). Skor farkındalığı yüksek bot bu değeri bilir ve hesaba katar; risk yönetimi altında kalmanın ek cezasını,
     // bozgunculuk rakibin hedefi aşıp kart kazanmasını engellemeyi ağırlıklandırır.
-    const exchangeNext = view.handNo < view.totalHands && view.handNo % 3 !== 0;
+    const exchangeNext = view.handNo < view.totalHands && view.handNo % 4 !== 0;
     const kx = exchangeNext ? (0.4 * T.score) / 100 : 0;
     const shortPen = kx + (exchangeNext ? (1.2 * T.risk) / 100 : (0.5 * T.risk) / 100);
     const sdF = -((T.risk - 50) / 50) * 0.8; // temkinli: belirsizlikten kaçın, atılgan: sever

@@ -15,18 +15,18 @@ Aynı ağdaki başka cihazlar `http://<bilgisayar-ip>:3358` adresinden bağlanı
 - 3 oyuncu, 52 kart (A en yüksek), saat yönü. Her oyuncuya 16 kart, 4 kart kitty. Her el 16 el (hamle turu).
 - Hedefler: dağıtıcı **8**, solundaki **5**, sağındaki **3**. Her elden sonra dağıtıcı ve hedefler sola kayar (3→5→8→3). İlk dağıtıcı rastgele.
 - Her el şu sırayla işler:
-  1. Kart değişimi (1., 4. ve 7. elde af: kimse kart alıp vermez): 8'li elin hakkı varsa önce o ister; işlem en yüksek hedeflide başlar, en düşük hedeflide biter.
+  1. Kart değişimi (1., 5. ve 9. elde af: kimse kart alıp vermez): 8'li elin hakkı varsa önce o ister; işlem en yüksek hedeflide başlar, en düşük hedeflide biter.
   2. 8'li el (dağıtıcı) kozu belirler (herkese açık).
   3. Gömülecek 4 kartını seçer.
   4. Masadan 4 kapalı kartı (kitty) alır.
   5. Oyun başlar, 5'li el ilk kartı açar.
   Tüm kart alma-verme işlemleri koz belirlenmeden önce biter.
 - El oynama: açılan renkte kartın varsa o renkten atmak zorundasın ve masadaki en yüksek kartı geçebiliyorsan geçmek (büyütmek) zorundasın; geçemiyorsan o renkten istediğini atarsın. Rengin yoksa koz atmak zorundasın (masada koz varsa ve ondan büyük kozun varsa büyütmek zorundasın; büyüğün yoksa herhangi bir koz). Hem rengin hem kozun yoksa her kart serbest. Rengin varken masada koz olsa bile renk atarsın (kozu geçemezsin, büyütme zorunluluğu yok). **Koz kırılmadan koz açılamaz:** bu elde masaya henüz koz atılmadıysa, koz ile el açılamaz (kozun ası, papazı, kızı da olsa fark etmez; yalnızca yan renk kartlarıyla açılır); elinde koz dışında kart kalmamışsa her koz serbesttir. Masaya bir koz atılınca koz kırılmış olur (üst çubukta "kırılmadı" uyarısı biter) ve istediğin kartla açabilirsin. En yüksek koz, kozsuzsa açılan renkteki en yüksek kart eli alır; eli alan sonraki eli açar.
-- Puan: el puanı = alınan el − hedef (toplamı her zaman 0). 9 el oynanır, her oyuncu her hedefi 3'er kez oynar. En yüksek toplam kazanır. Eşitlikte son elin puanı yüksek olan, yine eşitse ortak galibiyet.
+- Puan: el puanı = alınan el − hedef (toplamı her zaman 0). 12 el oynanır, her oyuncu her hedefi 4'er kez oynar. En yüksek toplam kazanır. Eşitlikte son elin puanı yüksek olan, yine eşitse ortak galibiyet.
 
 ### Kart değişimi
 
-- **Af:** hedef döngüsünün ilk eli olan 1., 4. ve 7. elde kart değişimi yoktur (3 elde bir af).
+- **Af:** 1., 5. ve 9. elde kart değişimi yoktur (4 elde bir af).
 - Önceki elde hedefini aşan oyuncu, altında kalandan aştığı kadar kart ister. Örnek: +3 ile bitiren, eksi olanlardan toplam 3 kart ister.
 - Sıra yeni elin hedeflerine göre en yüksekten en düşüğe: önce 8 olan, sonra 5 olan, sonra 3 olan ister. Bir isteyenin iki vereni varsa onlar da yüksek hedeften düşüğe sıralanır.
 - **Tek seferde, körlemesine:** isteyen, istediği kartların hepsini tek hamlede iletir (iki vereni varsa ilk gruptaki kartlar ilk vereene, kalanlar ikinciye gider). Bir vereni dinleyip sonra diğerine göre kart seçmek yoktur; önce hepsi iletilir, sonra tüm verenler karşılığını verir.
@@ -105,5 +105,5 @@ Sunucu → istemci: `joined{room,seat,token}`, `update{you,room,game,log}` (her 
 ### Hedef çizelgesi ve ilk atış
 - 1. elde karo 7 kimdeyse o 8 hedefli olur (karo 7 yerdeyse yeniden dağıtılır); saat yönünde sonraki 5, ondan sonraki 3. Sonraki ellerde 8 olan 3, 5 olan 8, 3 olan 5 olur.
 - İlk kartı masaya 8 hedefli oyuncu atar.
-- Af (kimse kimseden kart istemez): 1., 4. ve 7. eller.
-- 8 hedefli oyuncu (dağıtıcı) her elde bir ilerler, 4. ve 7. elde fazladan bir kayar: 1-4-7. ellerde herkes birer kez 8, 2-5-8. ellerde birer kez 5, 3-6-9. ellerde birer kez 3 hedefli olur (`test/schedule.js`).
+- Oyun 12 el; 4 elde bir af (1., 5., 9. eller: kimse kimseden kart istemez).
+- 8 hedefli oyuncu (dağıtıcı) her elde saat yönünde bir ilerler: 8 olan 3, 5 olan 8, 3 olan 5 olur. Böylece af elleri (1-5-9) ve izleyen ellerin her grubunda (2-6-10, 3-7-11, 4-8-12) herkes birer kez 8, 5 ve 3 hedefli olur; toplamda herkes her hedefi 4'er kez oynar (`test/schedule.js`).

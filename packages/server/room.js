@@ -347,7 +347,7 @@ class Room {
       switch (ev.type) {
         case 'dealt':
           this._say(`El ${ev.hand}/${ev.total} dağıtıldı. 8: ${n(ev.dealer)}, 5: ${n((ev.dealer + 1) % 3)}, 3: ${n((ev.dealer + 2) % 3)}.`);
-          if (ev.amnesty) this._say('Üç elde bir af: bu elde kart alma-verme yok.');
+          if (ev.amnesty) this._say('Dört elde bir af: bu elde kart alma-verme yok.');
           break;
         case 'trumpChosen':
           this._say(`${n(ev.seat)} kozu belirledi: ${SUIT_SYMBOLS[ev.suit]} ${SUIT_NAMES[ev.suit]}.`);

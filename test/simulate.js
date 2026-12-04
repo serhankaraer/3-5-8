@@ -115,7 +115,7 @@ function playGame(seed, traitsList) {
       if (ev.type === 'play' && ev.card[0] === g.trump) brokenOracle = true;
       if (ev.type === 'dealt') handNoNow = ev.hand;
       if (ev.type === 'exchangeStart') {
-        assert(handNoNow % 3 !== 1, 'af: 1., 4. ve 7. elde kart değişimi olmamalı (el ' + handNoNow + ')');
+        assert(handNoNow % 4 !== 1, 'af: 1., 5. ve 9. elde kart değişimi olmamalı (el ' + handNoNow + ')');
         const tg = (x) => g.targets[x];
         const steps = ev.steps;
         for (let i = 1; i < steps.length; i++) assert(tg(steps[i - 1].asker) >= tg(steps[i].asker), 'isteyenler en yüksek hedeften başlamalı');
@@ -148,18 +148,18 @@ function playGame(seed, traitsList) {
       }
     }
   }
-  assert.strictEqual(g.handNo, 9);
+  assert.strictEqual(g.handNo, 12);
   // faz sırası: (exchange) -> trump -> discard -> play ...
   const flat = phaseSeq.join('>');
   assert(!/discard>(trump|exchange)/.test(flat), 'koz ve kart değişimi gömmeden önce olmalı: ' + flat);
   assert(!/trump>exchange/.test(flat), 'kart değişimi koz belirlenmeden önce olmalı');
   assert.strictEqual(g.totals.reduce((a, b) => a + b, 0), 0);
   assert(g.winners && g.winners.length >= 1);
-  // hedef rotasyonu: her oyuncu her hedefi 3'er kez oynamış olmalı
+  // hedef rotasyonu: her oyuncu her hedefi 4'er kez oynamış olmalı
   for (let s = 0; s < 3; s++) {
     const cnt = { 3: 0, 5: 0, 8: 0 };
     g.results.forEach((r) => cnt[r.targets[s]]++);
-    assert.deepStrictEqual(cnt, { 3: 3, 5: 3, 8: 3 }, 'hedef rotasyonu bozuk');
+    assert.deepStrictEqual(cnt, { 3: 4, 5: 4, 8: 4 }, 'hedef rotasyonu bozuk');
   }
   return { g, stats };
 }

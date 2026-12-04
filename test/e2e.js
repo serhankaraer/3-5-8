@@ -69,7 +69,7 @@ const send = (c, o) => c.ws.send(JSON.stringify(o));
   a.auto = true;
   send(a, { t: 'start' });
   await waitFor(() => a.last.game && a.last.game.phase === 'gameEnd', 60000, 'senaryo 1 oyun sonu');
-  assert.strictEqual(a.last.game.handNo, 9);
+  assert.strictEqual(a.last.game.handNo, 12);
   assert.strictEqual(a.last.game.totals.reduce((x, y) => x + y, 0), 0);
   assert(a.last.room.seats.every((s) => !s.profile), 'oyunda bot özellikleri gizli olmalı');
   console.log('Senaryo 1 OK: 1 insan + 2 bot oyunu bitti, toplamlar', a.last.game.totals, 'kazanan', a.last.game.winners);

@@ -1,5 +1,5 @@
 'use strict';
-// Kart değişimi kuralları: af (1., 4., 7. el), tek seferde ve körlemesine iletme, çoklu veren, kart korunumu.
+// Kart değişimi kuralları: af (1., 5., 9. el), tek seferde ve körlemesine iletme, çoklu veren, kart korunumu.
 const assert = require('assert');
 const { Game } = require('../packages/engine');
 const R = require('../packages/engine/rules');
@@ -14,8 +14,8 @@ function fresh(handNoBefore, prevDiffs, dealer = 0) {
   return g;
 }
 
-// af: 4. ve 7. elde (ve 1. elde) değişim yok; 2., 3., 5., 6., 8., 9. elde var
-for (const [no, expectEx] of [[1, false], [2, true], [3, true], [4, false], [5, true], [6, true], [7, false], [8, true], [9, true]]) {
+// af: 1., 5. ve 9. elde değişim yok; diğerlerinde var
+for (const [no, expectEx] of [[1, false], [2, true], [3, true], [4, true], [5, false], [6, true], [7, true], [8, true], [9, false], [10, true], [11, true], [12, true]]) {
   const g = fresh(no - 1, [3, -1, -2]);
   assert.strictEqual(g.handNo, no);
   assert.strictEqual(g.phase, expectEx ? 'exchange' : 'trump', `el ${no}: faz ${g.phase}`);
