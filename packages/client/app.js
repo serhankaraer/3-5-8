@@ -384,13 +384,13 @@
         hasG = true;
         box.appendChild(h('div', { class: 'xrow' },
           h('div', { class: 'xcol' }, h('small', null, ek(nm(r.giver), 'dat') + ' verdiğin'), xcards(r.passed)),
-          h('span', { class: 'xarrow' }, '⇅'),
+          h('span', { class: 'xarrow' }, '⇄'),
           h('div', { class: 'xcol' }, h('small', null, ek(nm(r.giver), 'abl') + ' gelen'), xcards(r.returned, 'g'))));
       } else if (r.passed && r.giver === me) { // bana ihtiyaç duyuldu: kartlarımı verdim, istek sahibinin kartları geldi
         hasR = true;
         box.appendChild(h('div', { class: 'xrow' },
           h('div', { class: 'xcol' }, h('small', null, ek(nm(r.asker), 'dat') + ' verdiğin'), xcards(r.returned)),
-          h('span', { class: 'xarrow' }, '⇅'),
+          h('span', { class: 'xarrow' }, '⇄'),
           h('div', { class: 'xcol' }, h('small', null, ek(nm(r.asker), 'abl') + ' gelen'), xcards(r.passed, 'r'))));
       } else {
         box.appendChild(h('div', { class: 'xline' }, h('span', null, nm(r.asker) + ' ile ' + nm(r.giver) + ': ' + r.n + ' kart değişti')));

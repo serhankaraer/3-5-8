@@ -9,10 +9,11 @@ import { planEntities, dedupeTargets, tweenProgress, arcHeight, createGovernor, 
 const FOV = 18;               // derece (dikey): düşük = az perspektif eğrilmesi, DOM tıklama alanlarıyla uyum
 const PITCH = 22 * Math.PI / 180; // kamera eğimi: düşeyden
 const THICK = 2.2;            // kart kalınlığı (dünya birimi ≈ ekran pikseli)
-const LAYER = 0.5;            // üst üste binen kartlar arasındaki dikey fark
+const LAYER = 2.4;            // üst üste binen kartlar arasındaki dikey fark: kart kalınlığından büyük, böylece komşu kartlar iç içe girmez (derinlik hassasiyetinden bağımsız sıralama)
+const RAISE_Z = Math.tan(PITCH); // yükseltilen kartın ekranda kaymaması için masa düzleminde kameraya doğru kaydırma (z += yükseklik × tan(eğim))
 const FACE_SCALE = 1.5;       // kart yüzü doku çözünürlüğü (büyük, yelpazeli kartlarda keskin görünsün)
 const FELT_TILE = 260;        // çuha dokusunun döşeme boyu
-const FIELDS = ['x', 'y', 'z', 'sx', 'sy', 'th', 'yaw', 'pop'];
+const FIELDS = ['x', 'y', 'z', 'sx', 'sy', 'th', 'yaw', 'pop', 'lay'];
 
 const reduceMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -245,7 +246,7 @@ export function createTable3D({ onFallback = () => {}, governor = true } = {}) {
   const entities = new Map();
   let prevTargets = new Map();
 
-  function newPose() { return { x: 0, y: 0, z: 0, sx: 1, sy: 1, th: THICK, yaw: 0, pop: 1 }; }
+  function newPose() { return { x: 0, y: 0, z: 0, sx: 1, sy: 1, th: THICK, yaw: 0, pop: 1, lay: 0 }; }
 
   /** Ekran hedefinden masa düzlemindeki duruşu hesaplar. */
   function poseFor(t) {
@@ -256,10 +257,10 @@ export function createTable3D({ onFallback = () => {}, governor = true } = {}) {
     const ex = Math.abs(b.x - a.x), ez = Math.abs(c2.z - c1.z);
     const land = isLandscape(t.w, t.h);
     return {
-      x: c.x, z: c.z, y: (t.idx ?? 0) * LAYER,
+      x: c.x, z: c.z + (t.idx ?? 0) * LAYER * RAISE_Z, y: (t.idx ?? 0) * LAYER,
       sx: land ? ez : ex, sy: land ? ex : ez,
       th: t.role === 'stack' ? Math.max(THICK, (t.count ?? 1) * 1.15) : THICK,
-      yaw: land ? Math.PI / 2 : 0, pop: 1,
+      yaw: land ? Math.PI / 2 : 0, pop: 1, lay: (t.idx ?? 0) * LAYER,
     };
   }
 
@@ -270,9 +271,9 @@ export function createTable3D({ onFallback = () => {}, governor = true } = {}) {
     const left = toWorld(t.x - co * hw, t.y - s * hw), right = toWorld(t.x + co * hw, t.y + s * hw);
     const top = toWorld(t.x + s * hh, t.y - co * hh), bot = toWorld(t.x - s * hh, t.y + co * hh);
     return {
-      x: c.x, z: c.z, y: (t.idx ?? 0) * LAYER,
+      x: c.x, z: c.z + (t.idx ?? 0) * LAYER * RAISE_Z, y: (t.idx ?? 0) * LAYER,
       sx: Math.hypot(right.x - left.x, right.z - left.z), sy: Math.hypot(top.x - bot.x, top.z - bot.z),
-      th: THICK, yaw: Math.atan2(-(top.x - bot.x), -(top.z - bot.z)), pop: 1,
+      th: THICK, yaw: Math.atan2(-(top.x - bot.x), -(top.z - bot.z)), pop: 1, lay: (t.idx ?? 0) * LAYER,
     };
   }
 
@@ -311,8 +312,10 @@ export function createTable3D({ onFallback = () => {}, governor = true } = {}) {
     e.root.position.set(p.x, p.y + (p.th * pop) / 2, p.z);
     e.root.rotation.y = p.yaw;
     e.flat.scale.set(p.sx * pop, p.sy * pop, p.th * pop);
-    const lift = Math.max(0, p.y);
-    e.shadow.position.set(p.x + 2 + lift * 0.35, 0.15, p.z + 3 + lift * 0.45);
+    // gölge: katman yüksekliği (üst üste binme) gölgeyi uzatmaz; yalnız gerçek havalanma (uçuş, sıçrama) uzatır
+    const lay = p.lay || 0;
+    const lift = Math.max(0, p.y - lay) + lay * (0.5 / LAYER);
+    e.shadow.position.set(p.x + 2 + lift * 0.35, 0.15, p.z - lay * RAISE_Z + 3 + lift * 0.45);
     e.shadow.rotation.y = p.yaw;
     e.shadow.scale.set(p.sx * pop * 1.32, 1, p.sy * pop * 1.32);
     e.shadow.material.opacity = Math.max(0.1, 0.42 - lift * 0.004) * Math.min(1, pop);

@@ -111,3 +111,8 @@ Sunucu → istemci: `joined{room,seat,token}`, `update{you,room,game,log}` (her 
 ### Kart değişimi menüsü ve noktalar
 - Kendi değişimlerim (istediğimde de, verdiğimde de) masa ortasında kart yüzleriyle menüde görünür: kime verdiğim kartlar ve kimden hangi kartların geldiği.
 - Yeni gelen kartlarda küçük nokta: kart değişiminden gelenler mor, yerden gelenler koyu yeşil. Noktalar ilk tur (el) tamamlanana kadar elindeki kartlarda kalır; 3B'de de görünür.
+
+## Son düzeltmeler (yığın alanı, yelpaze derinliği, diyalog)
+- Yatay ekranda bot koltuklarında `.taken` için yer baştan ayrılır (`min-width` + `justify-content:flex-start`); kart alınca el kenara kaymaz.
+- 3D'de kart katmanı `LAYER = 2.4` (kart kalınlığından büyük); `z` düzeltmesi `RAISE_Z = tan(PITCH)` ile yapılır, poz alanlarına `lay` eklendi ve gölge buna göre telafi edilir. Amaç: yelpazede komşu kartın arkasında kalıp görünmeyen kart sorununu derinlik sıralamasıyla gidermek.
+- Kart verme paneli (`.giverpanel`) ve değişim menüsü (`.xmenu`) opak bej (`#f1ead3`, koyu yazı), kartlar küçültüldü; menüde verdiğin/gelen kartlar yan yana (`.xrow` satır, `⇄`).
